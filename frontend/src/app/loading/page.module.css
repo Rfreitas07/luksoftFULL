@@ -1,0 +1,229 @@
+/* Caixa externa - ocupa toda a tela com gradiente */
+.mainBox {
+  width: 100vw;
+  height: 100vh;
+  background: #020024;
+  background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212, 255, 1) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.logoBox{
+  margin: 4rem;
+}
+
+/* Caixa interna - centralizada com margens simétricas e background image */
+.contentBox {
+  width: calc(100% - 42rem);
+  height: calc(100% - 42rem);
+  background-image: url('/loading1.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  padding: 2rem;
+  margin: 0.5rem;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  position: relative;
+}
+.logo{
+  width: 100%;
+}
+.logoContainer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome {
+  font-size: 48px;
+  font-weight: 700;
+  color: white;
+  margin: 0 0 1rem 0;
+   
+  animation: logoFloat 3s ease-in-out infinite;
+  font-family: 'Montserrat', sans-serif;
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.bottomSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 2rem;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.spinner {
+  color: white;
+  animation: spin 1s linear infinite;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loadingText {
+  font-size: 2rem;
+  color: white;
+margin: 0 0 3rem 0;
+  font-weight: 500;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.progressContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+}
+
+.progressBar {
+  width: 1255px;
+  height: 4.5rem;
+  background: rgba(71, 70, 94, 1);
+  border-radius: 15px;
+  overflow: hidden;
+   box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  
+  
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #F97316, #ff8c42);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.5);
+  position: relative;
+}
+
+.progressFill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.progressText {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #F97316;
+  font-family: 'Montserrat', sans-serif;
+  background: linear-gradient(45deg, #F97316, #ff8c42);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .contentBox {
+    width: calc(100% - 2rem);
+    height: calc(100% - 2rem);
+    border-radius: 15px;
+    padding: 2rem;
+  }
+  
+  .welcome {
+    font-size: 36px;
+  }
+  
+  .loadingText {
+    font-size: 1.5rem;
+  }
+  
+  .progressBar {
+    width: 300px;
+    height: 2rem;
+  }
+  
+  .progressText {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contentBox {
+    width: calc(100% - 1rem);
+    height: calc(100% - 1rem);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  
+  .welcome {
+    font-size: 28px;
+  }
+  
+  .loadingText {
+    font-size: 1.2rem;
+  }
+  
+  .progressBar {
+    width: 250px;
+    height: 1.5rem;
+  }
+  
+  .progressText {
+    font-size: 1.5rem;
+  }
+  
+  .bottomSection {
+    margin-bottom: 1rem;
+  }
+}

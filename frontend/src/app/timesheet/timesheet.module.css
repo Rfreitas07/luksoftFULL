@@ -1,0 +1,452 @@
+/* Container principal */
+.container {
+  position: relative;
+  max-height: 100%;
+  height: auto;
+  padding: 2rem 12rem;
+  overflow-y: auto;
+}
+
+/* Cabeçalho */
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 3rem;
+  padding-bottom: 25px;
+  
+  
+}
+
+.cabecalho h1 {
+  color: #005E83;
+  font-size: 2.3rem;
+}
+
+/* Estados de carregamento e erro */
+.carregando {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  font-size: 18px;
+  color: #666;
+}
+
+.erro {
+  background-color: #ffe6e6;
+  border: 1px solid #ff9999;
+  color: #d00;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+/* Carrossel de navegação da semana */
+.carrosselSemana {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  padding: 1rem 0 1rem 0;
+}
+
+.botaoSemana {
+ background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
+  color: #a5eafcff;
+  border: none;
+ height: 60px;
+ padding: 0 1rem 0 1rem;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+  min-width: 150px;
+}
+
+.botaoSemana:hover:not(:disabled) {
+  background: linear-gradient(135deg, #004a6b, #006b96);
+  transform: translateY(-2px);
+ box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.botaoSemana:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.botaoSemana:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.botaoSemanaAtual {
+  background: #1ccc22ff;
+  color: white;
+  border: none;
+  height: 60px;
+  padding: 0 1rem 0 1rem;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.botaoSemanaAtual:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218838, #2eb84a);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.botaoSemanaAtual:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Tabela principal */
+.tabela {
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem; /* ~3mm de distância entre todas as linhas */
+}
+
+/* Estrutura das linhas */
+.linha {
+  display: flex;
+  width: 100%;
+  gap: 0.3rem; /* ~3mm de distância entre todas as colunas */
+}
+
+.linhaHeader {
+  background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
+  height:60px;
+  color: #a5eafcff;
+  font-weight: 400;
+  font-size: 20px;
+  border-radius: 16px;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+.linhaProjeto {
+  font-size: 22px;
+}
+
+.linhaProjeto:last-child {
+  border-bottom: none;
+}
+
+.linhaTotal {
+  background: #f1f1f1;
+  color: #005E83;
+  font-weight: 600;
+  border-radius: 16px;
+  
+}
+
+/* Estrutura das colunas */
+.coluna {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px; /* Padding uniforme para todas as colunas */
+  border-radius: 16px; /* Border radius sutil para consistência */
+}
+
+/* Larguras específicas das colunas */
+.colunaProjeto {
+  flex: 0 0 200px;
+  min-width: 220px;
+  justify-content: flex-start;
+}
+
+.colunaDia {
+  flex: 1;
+  min-width: 60px;
+  flex-direction: column;
+}
+
+.colunaTotal {
+  flex: 0 0 150px;
+  min-width: 180px;
+  border-radius: 16px;
+  
+}
+
+
+
+.linhaHeader .colunaDia.hoje {
+  font-weight: 700;
+  color: #64da4cff;
+}
+
+.nomeDia {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.dataDia {
+  font-size: 20px;
+}
+
+/* Conteúdo das colunas */
+.nomeProjeto {
+  font-weight: 500;
+  color: #005E83;
+  cursor: help;
+  text-align: left;
+  width: 100%;
+  padding: 0;
+}
+
+.textoTotal {
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.valorTotal {
+  font-size: 20px;
+  font-weight: 600;
+  color: #005E83;
+}
+
+.totalGeral {
+  font-size: 25px;
+  font-weight: 700;
+  color: #005E83;
+}
+
+/* Input de tempo */
+.inputTempo {
+  width: 100%;
+  padding: 12px; /* Padding reduzido e uniforme */
+  border: none;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 18px;
+  transition: all 0.2s;
+  box-shadow: 4px 4px 6px rgba(0,0,0,0.4);
+}
+
+.inputTempo:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 4px 4px 6px rgba(0,0,0,0.4);
+}
+
+.inputTempo.desabilitado {
+  background-color: #f5f5f5;
+  color: #bbb;
+  cursor: not-allowed;
+}
+
+.inputTempo::placeholder {
+  color: #bbb;
+  font-size: 20px;
+}
+
+/* Indicador de salvamento */
+.indicadorSalvando {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #e0a910ff;
+  color: #b80e0eff;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+  animation: slideIn 0.3s ease-out;
+}
+.controlesSemana{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    
+    width: 100%;
+    justify-content: center;
+    margin-top: 7rem;
+    gap: 5rem;
+}
+.statusSemana{
+   font-size: 25px;
+  font-weight: 700;
+  color: #005E83;
+}
+
+.botaoSalvarSemana{
+   background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
+  height:60px;
+  color: #a5eafcff;
+  font-weight: 400;
+  font-size: 20px;
+  border-radius: 16px;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+    padding: 0 1rem;
+   border: none;
+}
+.botaoEditarSemana{
+    background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
+  height:60px;
+  color: #a5eafcff;
+  font-weight: 400;
+  font-size: 20px;
+  border-radius: 16px;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+    padding: 0 1rem;
+   border: none;
+}
+
+.statusBadge {
+  padding: 10px;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-left: 0.7rem;
+}
+
+/* Status específicos */
+.statusBadge.draft {
+  background-color: #fff5f5;
+  color: #dc3545; /* Rascunho em vermelho */
+  border: 1px solid #dc3545;
+}
+.statusBadge.submitted {
+  background-color: #f0fff4;
+  color: #28a745; /* Enviada em verde */
+  border: 1px solid #28a745;
+}
+
+.statusBadge.locked {
+  background-color: #fff3cd;
+  color: #856404; /* Bloqueada em amarelo/laranja */
+  border: 1px solid #856404;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+  .container {
+    padding: 15px;
+  }
+  
+  .tabela {
+    gap: 0.25rem; /* Gap ligeiramente menor para telas menores */
+  }
+  
+  .linha {
+    gap: 0.25rem;
+  }
+  
+  .coluna {
+    padding: 10px; /* Padding reduzido para telas menores */
+  }
+  
+  .colunaProjeto {
+    flex: 0 0 160px;
+    min-width: 160px;
+  }
+  
+  .colunaTotal {
+    flex: 0 0 70px;
+    min-width: 70px;
+  }
+  
+  .nomeProjeto {
+    font-size: 13px;
+  }
+  
+  .inputTempo {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 10px;
+  }
+  
+  .cabecalho {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+  
+  /* Carrossel responsivo */
+  .carrosselSemana {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem;
+  }
+  
+  .botaoSemana {
+    min-width: 200px;
+    font-size: 14px;
+    padding: 10px 16px;
+  }
+  
+  .botaoSemanaAtual {
+    font-size: 12px;
+    padding: 8px 14px;
+  }
+  
+  .tabela {
+    gap: 0.2rem; /* Gap ainda menor para mobile */
+  }
+  
+  .linha {
+    gap: 0.2rem;
+  }
+  
+  .coluna {
+    padding: 8px; /* Padding mínimo para mobile */
+  }
+  
+  .colunaProjeto {
+    flex: 0 0 120px;
+    min-width: 120px;
+  }
+  
+  .colunaTotal {
+    flex: 0 0 60px;
+    min-width: 60px;
+  }
+  
+  .nomeProjeto {
+    font-size: 12px;
+  }
+  
+  .nomeDia,
+  .dataDia {
+    font-size: 11px;
+  }
+  
+  .inputTempo {
+    padding: 6px;
+    font-size: 11px;
+  }
+}
