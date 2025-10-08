@@ -35,6 +35,7 @@ let User = class User {
     dailyTargetMinutes;
     currentWeekStart;
     weekStatus;
+    weekComments;
     isFirstAccess;
     passwordResetToken;
     passwordResetExpires;
@@ -134,6 +135,11 @@ __decorate([
     (0, typeorm_1.Column)({ type: 'jsonb', nullable: true, default: {} }),
     __metadata("design:type", Object)
 ], User.prototype, "weekStatus", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true, default: {} }),
+    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true, default: {} }),
+    __metadata("design:type", Object)
+], User.prototype, "weekComments", void 0);
 __decorate([
     (0, typeorm_1.Column)({ default: true }),
     __metadata("design:type", Boolean)

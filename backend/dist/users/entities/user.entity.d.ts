@@ -22,6 +22,13 @@ export declare class User {
     dailyTargetMinutes?: number;
     currentWeekStart?: Date;
     weekStatus?: Record<string, string>;
+    weekComments?: Record<string, {
+        comment?: string;
+        updatedAt?: Date;
+        updatedBy?: string;
+        action?: string;
+        submittedAt?: Date;
+    }>;
     isFirstAccess: boolean;
     passwordResetToken?: string;
     passwordResetExpires?: Date;

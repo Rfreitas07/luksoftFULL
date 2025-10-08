@@ -20,7 +20,8 @@ interface WeekData {
 interface WeekTimesheet {
   weekStart: string;
   weekEnd: string;
-  weekStatus?: 'draft' | 'submitted' | 'approved' | 'locked'; // ADICIONAR 'approved'
+  weekStatus?: 'draft' | 'submitted' | 'approved' | 'returned' | 'rejected' |'locked'; // ADICIONAR 'approved'
+  adminComment?: string;
   data: WeekData[];
 }
 
@@ -48,10 +49,10 @@ export default function TimesheetPage() {
         projectService.getProjects()
       ]);
       
-      // DEBUG: Ver o que está vindo da API
       console.log('=== DEBUG LOAD DATA ===');
-      console.log('timesheetData completo:', timesheetData);
-      console.log('weekStatus:', timesheetData.weekStatus);
+    console.log('timesheetData completo:', timesheetData);
+    console.log('weekStatus:', timesheetData.weekStatus);
+    console.log('adminComment:', timesheetData.adminComment);
       
       setWeekData(timesheetData);
       setProjects(projectsData);
@@ -280,7 +281,7 @@ export default function TimesheetPage() {
   }
 
   return (
-    <DashboardLayout userRole="user">
+    <DashboardLayout userRole={user?.role === 'admin' ? 'admin' : 'user'}>
       <div className={styles.container}>
         <div className={styles.cabecalho}>
           <h1>Registro de Ponto</h1>
@@ -299,7 +300,7 @@ export default function TimesheetPage() {
             onClick={() => navegarSemana('anterior')}
             disabled={loading}
           >
-            ← Semana Anterior
+            ← Anterior
           </button>
           
           {currentWeekOffset !== 0 && (
@@ -308,7 +309,7 @@ export default function TimesheetPage() {
               onClick={voltarSemanaAtual}
               disabled={loading}
             >
-              Semana Atual
+              Ver Semana Atual
             </button>
           )}
           
@@ -317,7 +318,7 @@ export default function TimesheetPage() {
             onClick={() => navegarSemana('proxima')}
             disabled={loading}
           >
-            Próxima Semana →
+            Próxima →
           </button>
         </div>
 
@@ -433,87 +434,73 @@ export default function TimesheetPage() {
 
 
 {/* Controles de status da semana */}
- {/* Controles de status da semana */}
+
+{/* Controles de status da semana */}
 {weekData && (
-  <div className={styles.controlesSemana}>
-    <div className={styles.statusSemana}>
-      Status: <span className={`${styles.statusBadge} ${styles[weekData.weekStatus || 'draft']}`}>
-        {weekData.weekStatus === 'draft' ? 'Rascunho' :
-         weekData.weekStatus === 'submitted' ? 'Enviada para Aprovação' :
-         weekData.weekStatus === 'approved' ? 'Aprovada e Bloqueada' :
-         weekData.weekStatus === 'locked' ? 'Bloqueada' : 'Rascunho'}
-      </span>
+  <>
+    <div className={styles.controlesSemana}>
+      <div className={styles.statusSemana}>
+        Status: <span className={`${styles.statusBadge} ${styles[weekData.weekStatus || 'draft']}`}>
+          {weekData.weekStatus === 'draft' ? 'Rascunho' :
+           weekData.weekStatus === 'submitted' ? 'Enviada' :
+           weekData.weekStatus === 'approved' ? 'Aprovada' :
+           weekData.weekStatus === 'returned' ? 'Devolvida para Revisão' :
+           weekData.weekStatus === 'rejected' ? 'Reprovada' :
+           weekData.weekStatus === 'locked' ? 'Bloqueada' : 'Rascunho'}
+        </span>
+      </div>
+      
+      <div className={styles.botoesStatus}>
+        {/* Botão Salvar Semana - só aparece em draft */}
+        {(weekData.weekStatus === 'draft' || !weekData.weekStatus) && (
+          <button 
+            className={styles.botaoSalvarSemana}
+            onClick={() => handleUpdateWeekStatus('submitted')}
+            disabled={saving || currentWeekOffset > 0}
+          >
+            💾 Enviar para Aprovação
+          </button>
+        )}
+        
+        {/* Botão Editar Semana - só aparece em submitted */}
+        {weekData.weekStatus === 'submitted' && (
+          <button 
+            className={styles.botaoEditarSemana}
+            onClick={() => handleUpdateWeekStatus('draft')}
+            disabled={saving}
+          >
+            ✏️ Voltar para Rascunho
+          </button>
+        )}
+        
+        {/* Botão Editar - para semanas returned ou rejected */}
+        {(weekData.weekStatus === 'returned' || weekData.weekStatus === 'rejected') && (
+          <button 
+            className={styles.botaoEditarSemana}
+            onClick={() => handleUpdateWeekStatus('draft')}
+            disabled={saving}
+          >
+            ✏️ Editar e Corrigir
+          </button>
+        )}
+        
+        {/* Mensagem para semanas approved */}
+        {weekData.weekStatus === 'approved' && (
+          <div className={styles.mensagemAprovada}>
+            ⚠️ Semana aprovada e bloqueada permanentemente
+          </div>
+        )}
+      </div>
     </div>
-    
-    <div className={styles.botoesStatus}>
-      {/* Botão Salvar Semana - só aparece em draft */}
-      {(weekData.weekStatus === 'draft' || !weekData.weekStatus) && (
-        <button 
-          className={styles.botaoSalvarSemana}
-          onClick={() => handleUpdateWeekStatus('submitted')}
-          disabled={saving || currentWeekOffset > 0}
-        >
-          💾 Enviar para Aprovação
-        </button>
-      )}
-      
-      {/* Botão Editar Semana - só aparece em submitted */}
-      {weekData.weekStatus === 'submitted' && (
-        <button 
-          className={styles.botaoEditarSemana}
-          onClick={() => handleUpdateWeekStatus('draft')}
-          disabled={saving}
-        >
-          ✏️ Voltar para Rascunho
-        </button>
-      )}
-      
-      {/* Botões de Admin */}
-      {user?.role === 'admin' && (
-        <>
-          {/* Aprovar Semana - só em submitted */}
-          {weekData.weekStatus === 'submitted' && (
-            <button 
-              className={styles.botaoAprovarSemana}
-              onClick={() => handleUpdateWeekStatus('approved')}
-              disabled={saving}
-            >
-              ✅ Aprovar e Bloquear
-            </button>
-          )}
-          
-          {/* Bloquear manualmente - não em approved */}
-          {weekData.weekStatus !== 'locked' && weekData.weekStatus !== 'approved' && (
-            <button 
-              className={styles.botaoBloquearSemana}
-              onClick={() => handleUpdateWeekStatus('locked')}
-              disabled={saving}
-            >
-              🔒 Bloquear Semana
-            </button>
-          )}
-          
-          {/* Desbloquear - só em locked */}
-          {weekData.weekStatus === 'locked' && (
-            <button 
-              className={styles.botaoDesbloquearSemana}
-              onClick={() => handleUpdateWeekStatus('draft')}
-              disabled={saving}
-            >
-              🔓 Desbloquear Semana
-            </button>
-          )}
-        </>
-      )}
-      
-      {/* Mensagem para semanas approved */}
-      {weekData.weekStatus === 'approved' && (
-        <div className={styles.mensagemAprovada}>
-          ⚠️ Semana aprovada e bloqueada permanentemente
-        </div>
-      )}
-    </div>
-  </div>
+
+    {/* Comentário do Admin */}
+    {weekData.adminComment && (
+      <div className={styles.comentarioAdmin}>
+        <h4>📝 Comentário do Administrador:</h4>
+        <p>{weekData.adminComment}</p>
+      </div>
+    )}
+  </>
 )}
         {saving && (
           <div className={styles.indicadorSalvando}>

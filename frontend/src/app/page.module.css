@@ -1,27 +1,22 @@
-/* Reset será feito via globals.css ou diretamente no JSX */
-
-/* Caixa externa - ocupa toda a tela com gradiente */
 .mainBox {
   width: 100vw;
   height: 100vh;
-  background: #020024;
-background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212, 255, 1) 100%);
+  background: linear-gradient(90deg, rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212, 255, 1) 100%);
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
-   position: relative;
+  position: relative;
   z-index: 2;
 }
 
-/* Caixa interna - centralizada com margens simétricas */
 .contentBox {
-  width: calc(100% - 12rem); 
+  width: calc(100% - 12rem);
   height: calc(100% - 12rem);
-  background: #fff;
+  background: #ffffff;
   overflow: hidden;
-  border-radius: 15px;
-   box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
 }
 
 .grid {
@@ -37,7 +32,7 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
   height: auto;
   display: flex;
   align-items: center;
-  margin-left: 2rem;
+  margin-left: var(--spacing-xl);
 }
 
 .logo {
@@ -45,10 +40,10 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
   height: 20%;
   display: flex;
   justify-content: flex-start;
-  align-items: center; 
-  background-color: #fff;
-  border-radius: 0 15px 15px 0;
-  box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  align-items: center;
+  background-color: #ffffff;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  box-shadow: var(--shadow-lg);
 }
 
 .welcome {
@@ -65,10 +60,10 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
 
 .welcome h1 {
   color: #005E83;
-  font-size: 2.4rem;
+  font-size: var(--font-size-h1);
   text-align: center;
   align-self: flex-start;
-  margin-top: 2rem;
+  margin-top: var(--spacing-2xl);
 }
 
 .container {
@@ -79,65 +74,78 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
   align-items: flex-start;
   justify-content: space-evenly;
   background-color: #005e83;
-  box-shadow: 4px 10px 10px rgba(0, 0, 0, 1);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
   position: relative;
   z-index: 10;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
 }
 
 .loginCard {
   width: 100%;
-  padding: 0 6rem 0 2rem;
+  padding: 0 4rem 0 var(--spacing-xl);
   position: relative;
   overflow: hidden;
 }
 
 .title {
-  font-size: 32px;
+  font-size: var(--font-size-h2);
   font-weight: 700;
-  color: #fff;
-  margin: 16px 0 16px 0;
+  color: #ffffff;
+  margin: var(--spacing-md) 0;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--spacing-md);
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--spacing-md);
 }
 
 .inputWrapper {
   position: relative;
   display: flex;
   align-items: center;
-  box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
 }
 
 .inputIcon {
   position: absolute;
-  left: 16px;
+  left: var(--spacing-md);
   color: #9ca3af;
   z-index: 1;
 }
 
+.inputIcon svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+
 .input {
   width: 100%;
-  padding: 16px 16px 16px 52px;
-  border-radius: 5px;
-  font-size: 18px;
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) 60px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
   transition: all 0.2s ease;
-  background: #fff;
+  background: #ffffff;
   box-sizing: border-box;
-  border: none;
+  border: 2px solid transparent;
+  min-height: 35px;
 }
 
 .input::placeholder {
   color: #9ca3af;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #005E83;
+  box-shadow: 0 0 0 3px rgba(0, 94, 131, 0.1);
 }
 
 .inputError {
@@ -151,16 +159,22 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
 
 .eyeButton {
   position: absolute;
-  right: 22px;
+  right: var(--spacing-md);
   background: none;
   border: none;
   color: #9ca3af;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: var(--spacing-xs);
   transition: color 0.2s ease;
+}
+
+.eyeButton svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
 }
 
 .eyeButton:hover {
@@ -168,37 +182,43 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
 }
 
 .errorText {
-  color: #dc2626;
-  font-size: 1.2rem;
+  color: #fca5a5;
+  font-size: var(--font-size-sm);
+  margin-top: -8px;
 }
 
 .errorMessage {
-  color: #dc2626;
-  font-size: 1.5rem;
+  color: #fca5a5;
+  font-size: var(--font-size-md);
   text-align: center;
+  padding: var(--spacing-sm);
+  background: rgba(239, 68, 68, 0.1);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .loginButton {
-  background: #F97316;
+  background: #f97316;
   color: white;
-  padding: 16px 24px;
+  padding: var(--spacing-sm) var(--spacing-md);
   border: none;
-  border-radius: 5px;
-  font-size: 1.3rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  box-shadow: 4px 10px 10px rgba(4, 27, 58, 0.52);
+  gap: var(--spacing-sm);
+  min-height: 35px;
+  box-shadow: var(--shadow-md);
 }
 
 .loginButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  background: #ea580c;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .loginButton:active {
@@ -234,30 +254,33 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
   margin-left: auto;
   background: none;
   border: none;
-  color: #F97316;
-  font-size: 20px;
+  color: #f97316;
+  font-size: var(--font-size-md);
   cursor: pointer;
-  border-radius: 6px;
-  font-weight: bold;
-  margin-top: 2rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  transition: all 0.2s ease;
 }
 
 .forgotButton:hover {
   transform: translateY(-1px);
+  color: #ea580c;
 }
 
 .forgotTitle {
-  font-size: 24px;
+  font-size: var(--font-size-h2);
   font-weight: 700;
-  color: #fff;
-  margin: 0 0 8px 0;
+  color: #ffffff;
+  margin: 0 0 var(--spacing-sm) 0;
   text-align: center;
 }
 
 .forgotSubtitle {
-  font-size: 14px;
-  color: #fff;
-  margin: 0 0 32px 0;
+  font-size: var(--font-size-md);
+  color: #e5e7eb;
+  margin: 0 0 var(--spacing-xl) 0;
   text-align: center;
   line-height: 1.5;
 }
@@ -268,11 +291,16 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin-top: 4rem;
+  margin-top: var(--spacing-2xl);
 }
 
 .statusIcon {
-  margin-bottom: 1rem;
+  margin-bottom: var(--spacing-md);
+}
+
+.statusIcon svg {
+  width: 48px;
+  height: 48px;
 }
 
 .iconLoading {
@@ -280,43 +308,77 @@ background: linear-gradient(90deg,rgba(2, 0, 36, 1) 0%, #005E83 60%, rgba(0, 212
 }
 
 .statusText h3 {
-  margin: 0 0 0.5rem 0;
-  font-size: 2rem;
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-h2);
   font-weight: 600;
   color: white;
 }
 
 .statusText p {
   margin: 0;
-  font-size: 1.5rem;
-  color: #fff;
+  font-size: var(--font-size-md);
+  color: #e5e7eb;
   line-height: 1.4;
 }
 
-/* Responsividade */
+@media (max-width: 1024px) {
+  .contentBox {
+    width: calc(100% - 4rem);
+    height: calc(100% - 4rem);
+  }
+
+  .loginCard {
+    padding: 0 var(--spacing-xl);
+  }
+}
+
 @media (max-width: 768px) {
   .contentBox {
     width: calc(100% - 2rem);
     height: calc(100% - 2rem);
   }
-  
+
   .grid {
     flex-direction: column;
   }
-  
-  .container, .welcome {
+
+  .container,
+  .welcome {
     width: 100%;
   }
-  
+
+  .welcome {
+    display: none;
+  }
+
+  .container {
+    border-radius: var(--radius-xl);
+  }
+
   .loginCard {
-    padding: 0 2rem 0 2rem;
+    padding: 0 var(--spacing-lg);
   }
-  
+
   .title {
-    font-size: 24px;
+    font-size: var(--font-size-h2);
   }
-  
+
   .input {
-    font-size: 16px;
+    font-size: var(--font-size-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .contentBox {
+    width: calc(100% - 1rem);
+    height: calc(100% - 1rem);
+  }
+
+  .loginCard {
+    padding: 0 var(--spacing-md);
+  }
+
+  .title {
+    font-size: var(--font-size-h3);
   }
 }

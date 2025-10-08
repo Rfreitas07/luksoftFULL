@@ -199,9 +199,11 @@ let UsersService = class UsersService {
         return this.getWeekTimesheetWithOffset(userId, 0);
     }
     async getWeekTimesheetWithOffset(userId, weekOffset = 0) {
+        console.log('🕐 Data/hora do servidor:', new Date().toISOString());
+        console.log('🕐 Data local Brasil:', new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }));
         const user = await this.usersRepository.findOne({
             where: { id: userId },
-            select: ['id', 'email', 'timesheetData', 'weekStatus']
+            select: ['id', 'email', 'timesheetData', 'weekStatus', 'weekComments']
         });
         if (!user) {
             throw new common_1.NotFoundException('Usuário não encontrado');
@@ -230,10 +232,13 @@ let UsersService = class UsersService {
                 projects: dayData
             });
         }
+        const weekComments = user.weekComments || {};
+        console.log('🔍 weekComments para', weekStartStr, ':', weekComments[weekStartStr]);
         return {
             weekStart: weekStartStr,
             weekEnd: weekEndStr,
             weekStatus: currentWeekStatus,
+            adminComment: weekComments[weekStartStr]?.comment,
             data: weekData
         };
     }
@@ -246,14 +251,165 @@ let UsersService = class UsersService {
             throw new common_1.ForbiddenException('Apenas administradores podem bloquear semanas');
         }
         const weekStatus = user.weekStatus || {};
+        const weekComments = user.weekComments || {};
+        if (data.status === 'submitted' && weekStatus[data.weekStart] !== 'submitted') {
+            if (!weekComments[data.weekStart]) {
+                weekComments[data.weekStart] = {};
+            }
+            weekComments[data.weekStart].submittedAt = new Date();
+            console.log('📅 Salvando submittedAt:', weekComments[data.weekStart].submittedAt);
+        }
         weekStatus[data.weekStart] = data.status;
         await this.usersRepository.update({ id: userId }, {
             weekStatus: weekStatus,
+            weekComments: weekComments,
         });
         return {
             weekStart: data.weekStart,
             status: data.status,
             success: true
+        };
+    }
+    async getTimesheetStatistics() {
+        const users = await this.usersRepository.find({
+            select: ['id', 'weekStatus']
+        });
+        let submitted = 0;
+        let returned = 0;
+        let rejected = 0;
+        users.forEach(user => {
+            if (user.weekStatus) {
+                Object.values(user.weekStatus).forEach((status) => {
+                    if (status === 'submitted')
+                        submitted++;
+                    if (status === 'returned')
+                        returned++;
+                    if (status === 'rejected')
+                        rejected++;
+                });
+            }
+        });
+        return { submitted, returned, rejected };
+    }
+    async getAdminTimesheetList(filters) {
+        const users = await this.usersRepository.find({
+            select: ['id', 'name', 'email', 'timesheetData', 'weekStatus', 'weekComments']
+        });
+        const results = [];
+        users.forEach(user => {
+            if (filters.userId && user.id !== filters.userId)
+                return;
+            const weekStatus = user.weekStatus || {};
+            const weekComments = user.weekComments || {};
+            const timesheetData = user.timesheetData || {};
+            Object.keys(weekStatus).forEach(weekStartStr => {
+                const status = weekStatus[weekStartStr];
+                if (filters.status && status !== filters.status)
+                    return;
+                if (filters.weekStart && weekStartStr !== filters.weekStart)
+                    return;
+                let totalMinutes = 0;
+                const weekStart = new Date(weekStartStr);
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(weekStart);
+                    date.setDate(weekStart.getDate() + i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    const dayData = timesheetData[dateStr] || {};
+                    Object.values(dayData).forEach((minutes) => {
+                        totalMinutes += minutes;
+                    });
+                }
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6);
+                const comment = weekComments[weekStartStr];
+                results.push({
+                    id: user.id,
+                    userId: user.id,
+                    userName: user.name,
+                    userEmail: user.email,
+                    weekStart: weekStartStr,
+                    weekEnd: weekEnd.toISOString().split('T')[0],
+                    totalMinutes,
+                    status,
+                    adminComment: comment?.comment,
+                    submittedAt: comment?.submittedAt || comment?.updatedAt
+                });
+            });
+        });
+        if (results.length > 0) {
+            console.log('🔍 Primeiro resultado completo:', JSON.stringify(results[0], null, 2));
+        }
+        return results.sort((a, b) => new Date(b.weekStart).getTime() - new Date(a.weekStart).getTime());
+    }
+    async getTimesheetDetails(userId, weekStart) {
+        const user = await this.usersRepository.findOne({
+            where: { id: userId },
+            select: ['id', 'name', 'email', 'timesheetData', 'weekStatus', 'weekComments']
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Usuário não encontrado');
+        }
+        const weekStartDate = new Date(weekStart);
+        const weekEnd = new Date(weekStartDate);
+        weekEnd.setDate(weekStartDate.getDate() + 6);
+        const timesheetData = user.timesheetData || {};
+        const weekStatus = user.weekStatus || {};
+        const weekComments = user.weekComments || {};
+        const weekData = [];
+        for (let i = 0; i < 7; i++) {
+            const date = new Date(weekStartDate);
+            date.setDate(weekStartDate.getDate() + i);
+            const dateStr = date.toISOString().split('T')[0];
+            const dayData = timesheetData[dateStr] || {};
+            weekData.push({
+                date: dateStr,
+                projects: dayData
+            });
+        }
+        return {
+            userId: user.id,
+            userName: user.name,
+            userEmail: user.email,
+            weekStart,
+            weekEnd: weekEnd.toISOString().split('T')[0],
+            weekStatus: weekStatus[weekStart] || 'draft',
+            adminComment: weekComments[weekStart]?.comment,
+            data: weekData
+        };
+    }
+    async adminTimesheetAction(actionDto, adminEmail) {
+        const user = await this.usersRepository.findOne({
+            where: { id: actionDto.userId }
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Usuário não encontrado');
+        }
+        const weekStatus = user.weekStatus || {};
+        const weekComments = user.weekComments || {};
+        weekStatus[actionDto.weekStart] = actionDto.status;
+        if (actionDto.adminComment) {
+            weekComments[actionDto.weekStart] = {
+                ...weekComments[actionDto.weekStart],
+                comment: actionDto.adminComment,
+                updatedAt: new Date(),
+                updatedBy: adminEmail,
+                action: actionDto.status
+            };
+            console.log('💬 Salvando comentário:', weekComments[actionDto.weekStart]);
+        }
+        console.log('📝 weekComments antes de salvar:', weekComments);
+        console.log('📝 weekStatus antes de salvar:', weekStatus);
+        await this.usersRepository.update({ id: actionDto.userId }, {
+            weekStatus,
+            weekComments
+        });
+        console.log('✅ Dados salvos no banco');
+        return {
+            success: true,
+            userId: actionDto.userId,
+            weekStart: actionDto.weekStart,
+            status: actionDto.status,
+            message: `Timesheet ${actionDto.status === 'approved' ? 'aprovado' : actionDto.status === 'returned' ? 'devolvido' : 'reprovado'} com sucesso`
         };
     }
 };

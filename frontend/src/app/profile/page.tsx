@@ -263,11 +263,11 @@ export default function ProfilePage() {
             className={`${styles.editButton} ${isEditing ? styles.editButtonDisabled : ''}`}
             disabled={isEditing}
           >
-            <Edit size={16} />
+            <Edit size={15} />
             {isEditing ? 'Editando...' : 'Editar Perfil'}
           </button>
           <button onClick={() => router.back()} className={styles.backButton}>
-            <ArrowLeft size={20} />
+            <ArrowLeft size={15} />
             Voltar
           </button>
           </div>
@@ -375,7 +375,7 @@ export default function ProfilePage() {
 
                 <div className={styles.field}>
                   <label>
-                    <Mail size={20} />
+                    <Mail size={10} />
                     Email *
                   </label>
                   <span>{user.email}</span>
@@ -434,14 +434,14 @@ export default function ProfilePage() {
             {/* Contato */}
             <div className={styles.section}>
               <h2>
-                <Phone size={25} />
+                <Phone size={10} />
                 Contato
               </h2>
               
               <div className={styles.fieldsGrid}>
                 <div className={styles.field}>
                   <label>
-                    <Phone size={20} />
+                    <Phone size={10} />
                     Telefone
                   </label>
                   {isEditing ? (
@@ -465,7 +465,7 @@ export default function ProfilePage() {
 
                 <div className={styles.field}>
                   <label>
-                    <MessageCircle size={20} />
+                    <MessageCircle size={10} />
                     WhatsApp
                   </label>
                   {isEditing ? (
@@ -492,7 +492,7 @@ export default function ProfilePage() {
             {/* Endereço */}
             <div className={styles.section}>
               <h2>
-                <MapPin size={25} />
+                <MapPin size={20} />
                 Endereço
               </h2>
               
@@ -582,7 +582,7 @@ export default function ProfilePage() {
             {/* Informações Profissionais */}
             <div className={styles.section}>
               <h2>
-                <Building size={25} />
+                <Building size={20} />
                 Informações Profissionais
               </h2>
               
@@ -643,7 +643,7 @@ export default function ProfilePage() {
                     </>
                   ) : (
                     <>
-                      <Save size={25} />
+                      <Save size={20} />
                       Salvar Alterações
                     </>
                   )}
@@ -654,7 +654,7 @@ export default function ProfilePage() {
                   className={styles.cancelButton}
                   disabled={isSaving}
                 >
-                  <X size={25} />
+                  <X size={20} />
                   Cancelar
                 </button>
               </div>

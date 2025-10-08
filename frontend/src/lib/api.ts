@@ -77,6 +77,46 @@ export interface UpdateProfileData {
   position?: string;
 }
 
+export interface TimesheetStatistics {
+  submitted: number;
+  returned: number;
+  rejected: number;
+}
+
+export interface TimesheetListItem {
+  id: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  weekStart: string;
+  weekEnd: string;
+  totalMinutes: number;
+  status: string;
+  submittedAt?: Date;
+  adminComment?: string;
+}
+
+export interface TimesheetDetails {
+  userId: number;
+  userName: string;
+  userEmail: string;
+  weekStart: string;
+  weekEnd: string;
+  weekStatus: string;
+  adminComment?: string;
+  data: Array<{
+    date: string;
+    projects: Record<string, number>;
+  }>;
+}
+
+export interface AdminTimesheetAction {
+  userId: number;
+  weekStart: string;
+  status: 'approved' | 'returned' | 'rejected';
+  adminComment?: string;
+}
+
 // NOVAS INTERFACES PARA AUTENTICAÇÃO AVANÇADA
 export interface ForgotPasswordResponse {
   message: string;
@@ -107,6 +147,7 @@ export interface WeekTimesheetData {
   weekStart: string;
   weekEnd: string;
   weekStatus?: 'draft' | 'submitted' | 'approved' | 'locked'; // ✅ tipos específicos
+  adminComment?: string;
   data: Array<{
     date: string;
     projects: Record<string, number>;
@@ -215,7 +256,8 @@ export const userService = {
     return response.data;
   },
 
-  async deleteUser(id: string): Promise<void> {
+
+async deleteUser(id: string): Promise<void> {
     await api.delete(`/users/${id}`);
   },
 
@@ -281,7 +323,37 @@ export const adminService = {
   async updateUser(userId: number, data: Partial<UserProfile>): Promise<UserProfile> {
     const response = await api.put(`/admin/users/${userId}`, data);
     return response.data;
-  }
+  },
+  // Métodos de Timesheet Admin
+async getTimesheetStatistics(): Promise<TimesheetStatistics> {
+  const response = await api.get('/admin/timesheets/statistics');
+  return response.data;
+},
+
+async getTimesheetList(filters?: {
+  status?: string;
+  userId?: number;
+  weekStart?: string;
+}): Promise<TimesheetListItem[]> {
+  const params = new URLSearchParams();
+  if (filters?.status) params.append('status', filters.status);
+  if (filters?.userId) params.append('userId', filters.userId.toString());
+  if (filters?.weekStart) params.append('weekStart', filters.weekStart);
+  
+  const response = await api.get(`/admin/timesheets/list?${params.toString()}`);
+  return response.data;
+},
+
+async getTimesheetDetails(userId: number, weekStart: string): Promise<TimesheetDetails> {
+  const response = await api.get(`/admin/timesheets/${userId}/${weekStart}/details`);
+  return response.data;
+},
+
+async timesheetAction(action: AdminTimesheetAction): Promise<{ success: boolean; message: string }> {
+  const response = await api.post('/admin/timesheets/action', action);
+  return response.data;
+},
+
 };
 // Utilitários para formatação (mantidos inalterados)
 export const formatUtils = {

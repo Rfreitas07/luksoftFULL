@@ -71,6 +71,16 @@ export class User {
   @Column({ type: 'jsonb', nullable: true, default: {} })
   weekStatus?: Record<string, string>;
 
+  @Column({ type: 'jsonb', nullable: true, default: {} })
+@Column({ type: 'jsonb', nullable: true, default: {} })
+weekComments?: Record<string, { 
+  comment?: string; 
+  updatedAt?: Date; 
+  updatedBy?: string; 
+  action?: string; 
+  submittedAt?: Date; 
+}>;
+  
   // NOVOS CAMPOS PARA AUTENTICAÇÃO AVANÇADA
   @Column({ default: true })
   isFirstAccess: boolean;

@@ -6,8 +6,22 @@ import { User } from './entities/user.entity';
 import { UpdateProfileDto } from './update-profile.dto';
 import { SaveTimesheetDto } from './timesheet.dto';
 import { UpdateWeekStatusDto } from './week-status.dto';
-import { GetWeekTimesheetDto } from './timesheet.dto';
+import { AdminTimesheetActionDto } from './admin-timesheet-action.dto';
 import * as bcrypt from 'bcryptjs';
+
+// Interfaces para os novos métodos
+export interface TimesheetListItem {
+  id: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  weekStart: string;
+  weekEnd: string;
+  totalMinutes: number;
+  status: string;
+  submittedAt?: Date;
+  adminComment?: string;
+}
 
 @Injectable()
 export class UsersService {
@@ -29,7 +43,6 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { id } });
   }
 
-  // MÉTODO NOVO
   async updateAvatar(email: string, avatarPath: string): Promise<User> {
     const user = await this.usersRepository.findOne({ where: { email } });
     
@@ -42,7 +55,6 @@ export class UsersService {
     return await this.usersRepository.save(user);
   }
 
-  // MÉTODO NOVO
   async updateProfile(
     userId: number, 
     updateData: UpdateProfileDto, 
@@ -64,7 +76,6 @@ export class UsersService {
     return await this.usersRepository.save(user);
   }
 
-  // MÉTODO NOVO
   async getProfile(userId: number, requestUserId: number, requestUserRole: string): Promise<User> {
     if (userId !== requestUserId && requestUserRole !== 'admin') {
       throw new ForbiddenException('Você não tem permissão para ver este perfil');
@@ -86,7 +97,6 @@ export class UsersService {
     return user;
   }
 
-  // MÉTODOS PARA AUTENTICAÇÃO AVANÇADA
   async savePasswordResetToken(userId: number, hashedToken: string, expiresAt: Date): Promise<void> {
     await this.usersRepository.update(userId, {
       passwordResetToken: hashedToken,
@@ -94,16 +104,14 @@ export class UsersService {
     });
   }
 
-  // Método para encontrar usuário por token de reset - CORRIGIDO
   async findByPasswordResetToken(token: string): Promise<User | null> {
     const users = await this.usersRepository.find({
       where: { 
-        passwordResetToken: Not(IsNull()) // CORRIGIDO: usar Not(IsNull())
+        passwordResetToken: Not(IsNull())
       },
       select: ['id', 'passwordResetToken', 'passwordResetExpires']
     });
 
-    // Verificar qual token corresponde (comparando hash)
     for (const user of users) {
       if (user.passwordResetToken && await bcrypt.compare(token, user.passwordResetToken)) {
         return await this.usersRepository.findOne({ where: { id: user.id } });
@@ -113,18 +121,16 @@ export class UsersService {
     return null;
   }
 
-  // Método para atualizar senha e limpar token de reset - CORRIGIDO
   async updatePasswordAndClearToken(userId: number, hashedPassword: string): Promise<void> {
     await this.usersRepository.update(userId, {
       password: hashedPassword,
-      passwordResetToken: undefined, // CORRIGIDO: usar undefined
-      passwordResetExpires: undefined, // CORRIGIDO: usar undefined
+      passwordResetToken: undefined,
+      passwordResetExpires: undefined,
       lastPasswordChange: new Date(),
       isFirstAccess: false
     });
   }
 
-  // Método para atualizar senha após mudança normal
   async updatePasswordAfterChange(userId: number, hashedPassword: string): Promise<void> {
     await this.usersRepository.update(userId, {
       password: hashedPassword,
@@ -137,9 +143,9 @@ export class UsersService {
     const inputDate = new Date(dateString);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(0, 0, 0, 0); // início de amanhã
+    tomorrow.setHours(0, 0, 0, 0);
     
-    inputDate.setHours(0, 0, 0, 0); // normalizar input
+    inputDate.setHours(0, 0, 0, 0);
       
     if (inputDate >= tomorrow) {
       throw new BadRequestException('Não é possível lançar horas para datas futuras (a partir de amanhã)');
@@ -172,7 +178,6 @@ export class UsersService {
     const currentData = user.timesheetData || {};
     const dayData = currentData[data.date] || {};
     
-    // Verificar limite diário
     let dailyTotal = 0;
     Object.keys(dayData).forEach(project => {
       if (project !== data.projectName) {
@@ -184,7 +189,6 @@ export class UsersService {
       throw new BadRequestException(`Limite diário excedido. Já possui ${this.formatMinutes(dailyTotal)} lançado hoje`);
     }
 
-    // Atualizar dados
     if (!currentData[data.date]) {
       currentData[data.date] = {};
     }
@@ -207,11 +211,12 @@ export class UsersService {
     return this.getWeekTimesheetWithOffset(userId, 0);
   }
 
-  // Método para obter timesheet com offset de semana
   async getWeekTimesheetWithOffset(userId: number, weekOffset: number = 0): Promise<any> {
+    console.log('🕐 Data/hora do servidor:', new Date().toISOString());
+  console.log('🕐 Data local Brasil:', new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }));
     const user = await this.usersRepository.findOne({ 
       where: { id: userId },
-      select: ['id', 'email', 'timesheetData', 'weekStatus']
+      select: ['id', 'email', 'timesheetData', 'weekStatus', 'weekComments']
     });
     
     if (!user) {
@@ -222,7 +227,7 @@ export class UsersService {
     const weekStart = new Date(today);
     const day = weekStart.getDay();
     const diff = weekStart.getDate() - day + (day === 0 ? -6 : 1);
-    weekStart.setDate(diff + (weekOffset * 7)); // Aplica o offset
+    weekStart.setDate(diff + (weekOffset * 7));
     weekStart.setHours(0, 0, 0, 0);
 
     const weekEnd = new Date(weekStart);
@@ -249,39 +254,228 @@ export class UsersService {
         projects: dayData
       });
     }
-
+const weekComments = user.weekComments || {}; 
+console.log('🔍 weekComments para', weekStartStr, ':', weekComments[weekStartStr]); // 🆕 DEBUG
     return {
       weekStart: weekStartStr,
       weekEnd: weekEndStr,
       weekStatus: currentWeekStatus,
+      adminComment: weekComments[weekStartStr]?.comment,
       data: weekData
     };
   }
 
-  // Método para atualizar status da semana
-  async updateWeekStatus(userId: number, data: UpdateWeekStatusDto, requestUserRole: string): Promise<any> {
-    const user = await this.usersRepository.findOne({ where: { id: userId } });
-    
+async updateWeekStatus(userId: number, data: UpdateWeekStatusDto, requestUserRole: string): Promise<any> {
+  const user = await this.usersRepository.findOne({ where: { id: userId } });
+  
+  if (!user) {
+    throw new NotFoundException('Usuário não encontrado');
+  }
+
+  if (data.status === 'locked' && requestUserRole !== 'admin') {
+    throw new ForbiddenException('Apenas administradores podem bloquear semanas');
+  }
+
+  const weekStatus = user.weekStatus || {};
+  const weekComments = user.weekComments || {};
+  
+  // 🆕 NOVO: Salvar data de envio na primeira vez que submeter
+  if (data.status === 'submitted' && weekStatus[data.weekStart] !== 'submitted') {
+    if (!weekComments[data.weekStart]) {
+      weekComments[data.weekStart] = {};
+    }
+    weekComments[data.weekStart].submittedAt = new Date();
+     console.log('📅 Salvando submittedAt:', weekComments[data.weekStart].submittedAt);
+  }
+  
+  weekStatus[data.weekStart] = data.status;
+
+  await this.usersRepository.update({ id: userId }, {
+    weekStatus: weekStatus,
+    weekComments: weekComments, // 🆕 Salvar também os comentários
+  });
+
+  return {
+    weekStart: data.weekStart,
+    status: data.status,
+    success: true
+  };
+}
+  // ==================== NOVOS MÉTODOS PARA ADMIN ====================
+
+  // 1. Estatísticas de timesheets
+  async getTimesheetStatistics(): Promise<{ submitted: number; returned: number; rejected: number }> {
+    const users = await this.usersRepository.find({
+      select: ['id', 'weekStatus']
+    });
+
+    let submitted = 0;
+    let returned = 0;
+    let rejected = 0;
+
+    users.forEach(user => {
+      if (user.weekStatus) {
+        Object.values(user.weekStatus).forEach((status: string) => {
+          if (status === 'submitted') submitted++;
+          if (status === 'returned') returned++;
+          if (status === 'rejected') rejected++;
+        });
+      }
+    });
+
+    return { submitted, returned, rejected };
+  }
+
+  // 2. Listar timesheets com filtros
+  async getAdminTimesheetList(filters: { 
+    status?: string; 
+    userId?: number; 
+    weekStart?: string;
+  }): Promise<TimesheetListItem[]> {
+    const users = await this.usersRepository.find({
+      select: ['id', 'name', 'email', 'timesheetData', 'weekStatus', 'weekComments']
+    });
+
+    const results: TimesheetListItem[] = [];
+
+    users.forEach(user => {
+      if (filters.userId && user.id !== filters.userId) return;
+
+      const weekStatus = user.weekStatus || {};
+      const weekComments = user.weekComments || {};
+      const timesheetData = user.timesheetData || {};
+
+      Object.keys(weekStatus).forEach(weekStartStr => {
+        const status = weekStatus[weekStartStr];
+
+        if (filters.status && status !== filters.status) return;
+        if (filters.weekStart && weekStartStr !== filters.weekStart) return;
+
+        // Calcular total de minutos da semana
+        let totalMinutes = 0;
+        const weekStart = new Date(weekStartStr);
+        for (let i = 0; i < 7; i++) {
+          const date = new Date(weekStart);
+          date.setDate(weekStart.getDate() + i);
+          const dateStr = date.toISOString().split('T')[0];
+          const dayData = timesheetData[dateStr] || {};
+          Object.values(dayData).forEach((minutes: number) => {
+            totalMinutes += minutes;
+          });
+        }
+
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+
+        const comment = weekComments[weekStartStr];
+
+        results.push({
+          id: user.id,
+          userId: user.id,
+          userName: user.name,
+          userEmail: user.email,
+          weekStart: weekStartStr,
+          weekEnd: weekEnd.toISOString().split('T')[0],
+          totalMinutes,
+          status,
+          adminComment: comment?.comment,
+         submittedAt: comment?.submittedAt || comment?.updatedAt
+        });
+      });
+    });
+if (results.length > 0) {
+  console.log('🔍 Primeiro resultado completo:', JSON.stringify(results[0], null, 2));
+}
+    return results.sort((a, b) => new Date(b.weekStart).getTime() - new Date(a.weekStart).getTime());
+  }
+
+  // 3. Detalhes de um timesheet específico (para visualização do admin)
+  async getTimesheetDetails(userId: number, weekStart: string): Promise<any> {
+    const user = await this.usersRepository.findOne({
+      where: { id: userId },
+      select: ['id', 'name', 'email', 'timesheetData', 'weekStatus', 'weekComments']
+    });
+
     if (!user) {
       throw new NotFoundException('Usuário não encontrado');
     }
 
-    // Apenas admins podem bloquear/desbloquear semanas
-    if (data.status === 'locked' && requestUserRole !== 'admin') {
-      throw new ForbiddenException('Apenas administradores podem bloquear semanas');
+    const weekStartDate = new Date(weekStart);
+    const weekEnd = new Date(weekStartDate);
+    weekEnd.setDate(weekStartDate.getDate() + 6);
+
+    const timesheetData = user.timesheetData || {};
+    const weekStatus = user.weekStatus || {};
+    const weekComments = user.weekComments || {};
+
+    const weekData: any[] = [];
+
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(weekStartDate);
+      date.setDate(weekStartDate.getDate() + i);
+      const dateStr = date.toISOString().split('T')[0];
+      
+      const dayData = timesheetData[dateStr] || {};
+      
+      weekData.push({
+        date: dateStr,
+        projects: dayData
+      });
+    }
+
+    return {
+      userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
+      weekStart,
+      weekEnd: weekEnd.toISOString().split('T')[0],
+      weekStatus: weekStatus[weekStart] || 'draft',
+      adminComment: weekComments[weekStart]?.comment,
+      data: weekData
+    };
+  }
+
+  // 4. Ação do admin (aprovar/devolver/reprovar)
+  async adminTimesheetAction(actionDto: AdminTimesheetActionDto, adminEmail: string): Promise<any> {
+    const user = await this.usersRepository.findOne({ 
+      where: { id: actionDto.userId } 
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
     }
 
     const weekStatus = user.weekStatus || {};
-    weekStatus[data.weekStart] = data.status;
+    const weekComments = user.weekComments || {};
 
-    await this.usersRepository.update({ id: userId }, {
-      weekStatus: weekStatus,
+    // Atualizar status
+    weekStatus[actionDto.weekStart] = actionDto.status;
+
+    // Salvar comentário se fornecido
+    if (actionDto.adminComment) {
+  weekComments[actionDto.weekStart] = {
+    ...weekComments[actionDto.weekStart], // 🆕 Mantém dados existentes (como submittedAt)
+    comment: actionDto.adminComment,
+    updatedAt: new Date(),
+    updatedBy: adminEmail,
+    action: actionDto.status
+  };
+  console.log('💬 Salvando comentário:', weekComments[actionDto.weekStart]);
+}
+console.log('📝 weekComments antes de salvar:', weekComments); // 🆕
+  console.log('📝 weekStatus antes de salvar:', weekStatus); // 🆕
+
+    await this.usersRepository.update({ id: actionDto.userId }, {
+      weekStatus,
+      weekComments
     });
-
+console.log('✅ Dados salvos no banco'); // 🆕
     return {
-      weekStart: data.weekStart,
-      status: data.status,
-      success: true
+      success: true,
+      userId: actionDto.userId,
+      weekStart: actionDto.weekStart,
+      status: actionDto.status,
+      message: `Timesheet ${actionDto.status === 'approved' ? 'aprovado' : actionDto.status === 'returned' ? 'devolvido' : 'reprovado'} com sucesso`
     };
   }
 }

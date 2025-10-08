@@ -3,6 +3,19 @@ import { User } from './entities/user.entity';
 import { UpdateProfileDto } from './update-profile.dto';
 import { SaveTimesheetDto } from './timesheet.dto';
 import { UpdateWeekStatusDto } from './week-status.dto';
+import { AdminTimesheetActionDto } from './admin-timesheet-action.dto';
+export interface TimesheetListItem {
+    id: number;
+    userId: number;
+    userName: string;
+    userEmail: string;
+    weekStart: string;
+    weekEnd: string;
+    totalMinutes: number;
+    status: string;
+    submittedAt?: Date;
+    adminComment?: string;
+}
 export declare class UsersService {
     private usersRepository;
     constructor(usersRepository: Repository<User>);
@@ -22,4 +35,16 @@ export declare class UsersService {
     getWeekTimesheet(userId: number): Promise<any>;
     getWeekTimesheetWithOffset(userId: number, weekOffset?: number): Promise<any>;
     updateWeekStatus(userId: number, data: UpdateWeekStatusDto, requestUserRole: string): Promise<any>;
+    getTimesheetStatistics(): Promise<{
+        submitted: number;
+        returned: number;
+        rejected: number;
+    }>;
+    getAdminTimesheetList(filters: {
+        status?: string;
+        userId?: number;
+        weekStart?: string;
+    }): Promise<TimesheetListItem[]>;
+    getTimesheetDetails(userId: number, weekStart: string): Promise<any>;
+    adminTimesheetAction(actionDto: AdminTimesheetActionDto, adminEmail: string): Promise<any>;
 }

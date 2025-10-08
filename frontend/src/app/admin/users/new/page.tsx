@@ -161,11 +161,11 @@ export default function NewUserPage() {
         <div className={styles.header}>
           <div>
             <h1>Cadastrar Novo Usuário</h1>
-            <p>Preencha os dados do novo usuário. Senha padrão: 123456. Usuário: email cadastrado.</p>
+            <p>* Senha padrão: 123456. <br /> * Usuário: email cadastrado.</p>
           </div>
           <button onClick={() => router.push('/admin/users')} className={styles.backButton}>
             <ArrowLeft size={20} />
-            Voltar para Lista
+            Voltar
           </button>
         </div>
 
@@ -191,7 +191,7 @@ export default function NewUserPage() {
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
                   className={styles.input}
-                  placeholder="Ex: João Silva"
+                  placeholder="Digite o nome"
                   required
                 />
               </div>
@@ -305,7 +305,7 @@ export default function NewUserPage() {
                   value={formData.street}
                   onChange={(e) => handleInputChange('street', e.target.value)}
                   className={styles.input}
-                  placeholder="Ex: Rua das Flores, 123"
+                  placeholder="Digite o endereço"
                 />
               </div>
 
@@ -316,7 +316,7 @@ export default function NewUserPage() {
                   value={formData.city}
                   onChange={(e) => handleInputChange('city', e.target.value)}
                   className={styles.input}
-                  placeholder="Ex: São Paulo"
+                  placeholder="Digite a cidade"
                 />
               </div>
 
@@ -374,7 +374,7 @@ export default function NewUserPage() {
                   value={formData.department}
                   onChange={(e) => handleInputChange('department', e.target.value)}
                   className={styles.input}
-                  placeholder="Ex: Desenvolvimento"
+                  placeholder="Digite o Departamento"
                 />
               </div>
 
@@ -388,7 +388,7 @@ export default function NewUserPage() {
                   value={formData.position}
                   onChange={(e) => handleInputChange('position', e.target.value)}
                   className={styles.input}
-                  placeholder="Ex: Desenvolvedor Frontend"
+                  placeholder="Digite o seu Cargo"
                 />
               </div>
             </div>
@@ -412,8 +412,8 @@ export default function NewUserPage() {
                     checked={formData.role === 'user'}
                     onChange={(e) => handleInputChange('role', e.target.value)}
                   />
-                  <span>Usuário Comum</span>
-                  <small>Acesso padrão ao sistema</small>
+                  <span>Usuário Comum </span>
+                  <small> (Acesso padrão ao sistema)</small>
                 </label>
 
                 <label className={styles.radioOption}>
@@ -424,8 +424,8 @@ export default function NewUserPage() {
                     checked={formData.role === 'admin'}
                     onChange={(e) => handleInputChange('role', e.target.value)}
                   />
-                  <span>Administrador</span>
-                  <small>Acesso total e gestão de usuários</small>
+                  <span>Administrador </span>
+                  <small> (Acesso total e gestão de usuários)</small>
                 </label>
               </div>
             </div>

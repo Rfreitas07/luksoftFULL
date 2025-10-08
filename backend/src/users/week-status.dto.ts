@@ -1,11 +1,11 @@
-import { IsString, IsNotEmpty, IsDateString, IsIn } from 'class-validator';
+import { IsDateString, IsNotEmpty, IsString, IsIn } from 'class-validator';
 
 export class UpdateWeekStatusDto {
   @IsDateString()
   @IsNotEmpty()
-  weekStart: string; // formato: "2025-09-16"
+  weekStart: string;
 
   @IsString()
-  @IsIn(['draft', 'submitted', 'locked'])
-  status: 'draft' | 'submitted' | 'approved' | 'locked';
+  @IsIn(['draft', 'submitted', 'approved', 'returned', 'rejected', 'locked'])
+status: 'draft' | 'submitted' | 'approved' | 'returned' | 'rejected' | 'locked';
 }

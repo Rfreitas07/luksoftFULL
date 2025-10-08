@@ -13,6 +13,7 @@ const platform_express_1 = require("@nestjs/platform-express");
 const users_service_1 = require("./users.service");
 const users_controller_1 = require("./users.controller");
 const user_entity_1 = require("./entities/user.entity");
+const admin_timesheets_controller_1 = require("./admin-timesheets.controller");
 let UsersModule = class UsersModule {
 };
 exports.UsersModule = UsersModule;
@@ -24,7 +25,7 @@ exports.UsersModule = UsersModule = __decorate([
                 dest: './uploads',
             }),
         ],
-        controllers: [users_controller_1.UsersController],
+        controllers: [users_controller_1.UsersController, admin_timesheets_controller_1.AdminTimesheetsController],
         providers: [users_service_1.UsersService],
         exports: [users_service_1.UsersService],
     })

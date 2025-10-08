@@ -1,76 +1,70 @@
-/* Container principal */
 .container {
   position: relative;
   max-height: 100%;
   height: auto;
-  padding: 2rem 12rem;
+  padding: var(--spacing-xl) 7rem;
   overflow-y: auto;
 }
 
-/* Cabeçalho */
 .cabecalho {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 3rem;
-  padding-bottom: 25px;
-  
-  
+  padding-bottom: var(--spacing-lg);
 }
 
 .cabecalho h1 {
   color: #005E83;
-  font-size: 2.3rem;
+  font-size: var(--font-size-h1);
+  font-weight: 600;
+  margin: 0;
 }
 
-/* Estados de carregamento e erro */
 .carregando {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 200px;
-  font-size: 18px;
-  color: #666;
+  font-size: var(--font-size-lg);
+  color: #64748b;
 }
 
 .erro {
-  background-color: #ffe6e6;
-  border: 1px solid #ff9999;
-  color: #d00;
-  padding: 12px;
-  border-radius: 5px;
-  margin-bottom: 20px;
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-lg);
   font-weight: 500;
 }
 
-/* Carrossel de navegação da semana */
 .carrosselSemana {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
-  padding: 1rem 0 1rem 0;
+  margin-bottom: var(--spacing-xs);
+  padding: var(--spacing-md) 0;
 }
 
 .botaoSemana {
- background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
-  color: #a5eafcff;
+  background: linear-gradient(135deg, #005E83 0%, #00d4ff 100%);
+  color: #ffffff;
   border: none;
- height: 60px;
- padding: 0 1rem 0 1rem;
-  border-radius: 16px;
-  font-size: 20px;
+  height: 35px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
-  min-width: 150px;
+  box-shadow: var(--shadow-md);
+  min-width: 100px;
 }
 
 .botaoSemana:hover:not(:disabled) {
-  background: linear-gradient(135deg, #004a6b, #006b96);
+  background: linear-gradient(135deg, #004d6d 0%, #00a8e8 100%);
   transform: translateY(-2px);
- box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-lg);
 }
 
 .botaoSemana:active:not(:disabled) {
@@ -78,67 +72,67 @@
 }
 
 .botaoSemana:disabled {
-  background: #ccc;
+  background: #cbd5e1;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+  color: #94a3b8;
 }
 
 .botaoSemanaAtual {
-  background: #1ccc22ff;
+  background: #10b981;
   color: white;
   border: none;
-  height: 60px;
-  padding: 0 1rem 0 1rem;
-  border-radius: 16px;
-  font-size: 20px;
+  height: 35px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
+  min-width: 120px;
 }
 
 .botaoSemanaAtual:hover:not(:disabled) {
-  background: linear-gradient(135deg, #218838, #2eb84a);
+  background: #059669;
   transform: translateY(-2px);
-  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .botaoSemanaAtual:disabled {
-  background: #ccc;
+  background: #cbd5e1;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+  color: #94a3b8;
 }
 
-/* Tabela principal */
 .tabela {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem; /* ~3mm de distância entre todas as linhas */
+  gap: 0;
 }
 
-/* Estrutura das linhas */
 .linha {
   display: flex;
   width: 100%;
-  gap: 0.3rem; /* ~3mm de distância entre todas as colunas */
+  gap: 0;
 }
 
 .linhaHeader {
-  background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
-  height:60px;
-  color: #a5eafcff;
-  font-weight: 400;
-  font-size: 20px;
-  border-radius: 16px;
-  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, #005E83 0%, #00d4ff 100%);
+  height: 48px;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: var(--font-size-base);
+  border-radius: var(--radius-md);
 }
 
 .linhaProjeto {
-  font-size: 22px;
+  font-size: var(--font-size-md);
 }
 
 .linhaProjeto:last-child {
@@ -146,26 +140,23 @@
 }
 
 .linhaTotal {
-  background: #f1f1f1;
-  color: #005E83;
-  font-weight: 600;
-  border-radius: 16px;
-  
+  background: #f1f5f9;
+  color: #f97316;
+  font-weight: 700;
+  border-radius: var(--radius-md);
 }
 
-/* Estrutura das colunas */
 .coluna {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 15px; /* Padding uniforme para todas as colunas */
-  border-radius: 16px; /* Border radius sutil para consistência */
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-md);
 }
 
-/* Larguras específicas das colunas */
 .colunaProjeto {
-  flex: 0 0 200px;
-  min-width: 220px;
+  flex: 2;
+  min-width: 140px;
   justify-content: flex-start;
 }
 
@@ -176,29 +167,25 @@
 }
 
 .colunaTotal {
-  flex: 0 0 150px;
-  min-width: 180px;
-  border-radius: 16px;
-  
+  flex: 1.5;
+  min-width: 100px;
+  border-radius: var(--radius-md);
 }
 
-
-
 .linhaHeader .colunaDia.hoje {
-  font-weight: 700;
-  color: #64da4cff;
+  font-weight: 600;
+  color: #73f508ff;
 }
 
 .nomeDia {
-  font-size: 20px;
+  font-size: var(--font-size-base);
   font-weight: 500;
 }
 
 .dataDia {
-  font-size: 20px;
+  font-size: var(--font-size-md);
 }
 
-/* Conteúdo das colunas */
 .nomeProjeto {
   font-weight: 500;
   color: #005E83;
@@ -210,129 +197,182 @@
 
 .textoTotal {
   font-weight: 600;
-  font-size: 20px;
+  font-size: var(--font-size-lg);
 }
 
 .valorTotal {
-  font-size: 20px;
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: #005E83;
 }
 
 .totalGeral {
-  font-size: 25px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
   color: #005E83;
 }
 
-/* Input de tempo */
 .inputTempo {
   width: 100%;
-  padding: 12px; /* Padding reduzido e uniforme */
-  border: none;
-  border-radius: 16px;
+  padding: var(--spacing-sm) 0;
+  border: 2px solid #005E83;
+  border-radius: var(--radius-md);
   text-align: center;
-  font-size: 18px;
+  font-size: var(--font-size-sm);
   transition: all 0.2s;
-  box-shadow: 4px 4px 6px rgba(0,0,0,0.4);
+  background: white;
 }
 
 .inputTempo:focus {
   outline: none;
-  border-color: #667eea;
-  box-shadow: 4px 4px 6px rgba(0,0,0,0.4);
+  border-color: #005E83;
+  box-shadow: 0 0 0 3px rgba(0, 94, 131, 0.1);
 }
 
 .inputTempo.desabilitado {
-  background-color: #f5f5f5;
-  color: #bbb;
+  background-color: #f1f5f9;
+  color: #94a3b8;
   cursor: not-allowed;
+  border-color: #a7c1f5ff;
 }
 
 .inputTempo::placeholder {
-  color: #bbb;
-  font-size: 20px;
+  color: #cbd5e1;
+  font-size: var(--font-size-md);
 }
 
-/* Indicador de salvamento */
 .indicadorSalvando {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  background: #e0a910ff;
-  color: #b80e0eff;
-  padding: 10px 20px;
-  border-radius: 25px;
+  top: calc(var(--header-height) + var(--spacing-md));
+  right: var(--spacing-lg);
+  background: #fef3c7;
+  color: #92400e;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-xl);
   font-weight: 500;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  font-size: var(--font-size-sm);
+  box-shadow: var(--shadow-lg);
   z-index: 1000;
   animation: slideIn 0.3s ease-out;
 }
-.controlesSemana{
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    
-    width: 100%;
-    justify-content: center;
-    margin-top: 7rem;
-    gap: 5rem;
-}
-.statusSemana{
-   font-size: 25px;
-  font-weight: 700;
-  color: #005E83;
+
+.controlesSemana {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--spacing-md);
+  gap: var(--spacing-2xl);
 }
 
-.botaoSalvarSemana{
-   background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
-  height:60px;
-  color: #a5eafcff;
-  font-weight: 400;
-  font-size: 20px;
-  border-radius: 16px;
-  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
-    padding: 0 1rem;
-   border: none;
+.statusSemana {
+  background: #fff;
+  padding: 0 var(--spacing-lg);
+  font-size: var(--font-size-h3);
+   border-radius: var(--radius-md);
+  font-weight: 600;
+  border: 2px solid #00d4ff;
+  color: #1b83e4ff;
 }
-.botaoEditarSemana{
-    background: linear-gradient(#005E83 60%, rgba(0, 212, 255, 1) 100%);
-  height:60px;
-  color: #a5eafcff;
-  font-weight: 400;
-  font-size: 20px;
-  border-radius: 16px;
-  box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
-    padding: 0 1rem;
-   border: none;
+
+.botaoSalvarSemana {
+  background: linear-gradient(135deg, #005E83 0%, #00d4ff 100%);
+  height: 35px;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 0 var(--spacing-lg);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.botaoSalvarSemana:hover {
+  background: linear-gradient(135deg, #004d6d 0%, #00a8e8 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.botaoEditarSemana {
+  background: linear-gradient(135deg, #005E83 0%, #00d4ff 100%);
+  height: 35px;
+  color: #ffffff;
+  font-weight: 500;
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 0 var(--spacing-lg);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.botaoEditarSemana:hover {
+  background: linear-gradient(135deg, #004d6d 0%, #00a8e8 100%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
 }
 
 .statusBadge {
-  padding: 10px;
-  border-radius: 16px;
-  font-size: 20px;
+  
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-md);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-left: 0.7rem;
+  color: #51d315ff;
+}
+.statusBadge.approved {
+  color: #51d315ff;
+}
+.statusBadge.draft {
+  color: #1b83e4ff;
 }
 
-/* Status específicos */
-.statusBadge.draft {
-  background-color: #fff5f5;
-  color: #dc3545; /* Rascunho em vermelho */
-  border: 1px solid #dc3545;
+.statusBadge.returned {
+  color: #f50b0bff;
 }
+
+
 .statusBadge.submitted {
-  background-color: #f0fff4;
-  color: #28a745; /* Enviada em verde */
-  border: 1px solid #28a745;
+ 
+  color: #58514fff;
+ 
 }
 
 .statusBadge.locked {
-  background-color: #fff3cd;
-  color: #856404; /* Bloqueada em amarelo/laranja */
-  border: 1px solid #856404;
+  
+  color: #f50b0bff;
+
+}
+.statusBadge.rejected {
+  color: #f50b0bff;
+ } 
+
+.comentarioAdmin {
+  background: #fef3c7;
+  border-left: 4px solid #f59e0b;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  margin-top: var(--spacing-lg);
+}
+
+.comentarioAdmin h4 {
+  margin: 0 0 var(--spacing-sm) 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: #92400e;
+}
+
+.comentarioAdmin p {
+  margin: 0;
+  color: #78350f;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-size: var(--font-size-md);
 }
 
 @keyframes slideIn {
@@ -346,107 +386,122 @@
   }
 }
 
-/* Responsividade */
 @media (max-width: 1024px) {
   .container {
-    padding: 15px;
+    padding: var(--spacing-lg);
   }
-  
+
   .tabela {
-    gap: 0.25rem; /* Gap ligeiramente menor para telas menores */
+    gap: var(--spacing-xs);
   }
-  
+
   .linha {
-    gap: 0.25rem;
+    gap: var(--spacing-xs);
   }
-  
+
   .coluna {
-    padding: 10px; /* Padding reduzido para telas menores */
+    padding: var(--spacing-sm);
   }
-  
+
   .colunaProjeto {
-    flex: 0 0 160px;
-    min-width: 160px;
+    flex: 2;
+    min-width: 120px;
   }
-  
+
   .colunaTotal {
-    flex: 0 0 70px;
-    min-width: 70px;
+    flex: 1;
+    min-width: 80px;
   }
-  
+
   .nomeProjeto {
-    font-size: 13px;
+    font-size: var(--font-size-sm);
   }
-  
+
   .inputTempo {
-    padding: 8px;
-    font-size: 12px;
+    padding: var(--spacing-xs);
+    font-size: var(--font-size-sm);
   }
 }
 
 @media (max-width: 768px) {
   .container {
-    padding: 10px;
+    padding: var(--spacing-md);
   }
-  
+
   .cabecalho {
     flex-direction: column;
-    gap: 10px;
+    gap: var(--spacing-md);
     text-align: center;
   }
-  
-  /* Carrossel responsivo */
+
   .carrosselSemana {
     flex-direction: column;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-    padding: 0.5rem;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
   }
-  
-  .botaoSemana {
-    min-width: 200px;
-    font-size: 14px;
-    padding: 10px 16px;
-  }
-  
+
+  .botaoSemana,
   .botaoSemanaAtual {
-    font-size: 12px;
-    padding: 8px 14px;
+    width: 100%;
+    min-width: auto;
   }
-  
+
   .tabela {
-    gap: 0.2rem; /* Gap ainda menor para mobile */
+    gap: 4px;
   }
-  
+
   .linha {
-    gap: 0.2rem;
+    gap: 4px;
   }
-  
+
   .coluna {
-    padding: 8px; /* Padding mínimo para mobile */
+    padding: 6px;
   }
-  
+
   .colunaProjeto {
-    flex: 0 0 120px;
-    min-width: 120px;
+    flex: 2;
+    min-width: 100px;
   }
-  
+
   .colunaTotal {
-    flex: 0 0 60px;
+    flex: 1;
     min-width: 60px;
   }
-  
+
   .nomeProjeto {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
   }
-  
+
   .nomeDia,
   .dataDia {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
   }
-  
+
   .inputTempo {
-    padding: 6px;
-    font-size: 11px;
+    padding: 4px;
+    font-size: var(--font-size-xs);
+  }
+
+  .controlesSemana {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .statusSemana {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: var(--spacing-sm);
+  }
+
+  .colunaProjeto {
+    min-width: 80px;
+  }
+
+  .colunaTotal {
+    min-width: 50px;
   }
 }

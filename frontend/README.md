@@ -253,3 +253,23 @@ Para adicionar novos campos:
 - Rate limiting nos endpoints
 - Sanitização adicional de uploads
 - Logs de auditoria para mudanças de perfil
+## Atualizações - 07/10/2025
+
+### Backend
+- Adicionado campo `submittedAt` na interface `TimesheetListItem` e entidade `User.weekComments`
+- Implementado salvamento automático da data de submissão ao enviar timesheet (`updateWeekStatus`)
+- Corrigido retorno de `adminComment` no método `getWeekTimesheetWithOffset` (adicionado `weekComments` ao select)
+- Ajustado `adminTimesheetAction` para preservar dados existentes ao salvar comentários (spread operator)
+- Configurado timezone `America/Sao_Paulo` nos containers Docker (postgres e backend)
+
+### Frontend - Admin
+- Modificado filtro da lista principal (`/admin/timesheets`) para exibir apenas usuários com semanas `submitted`
+- Substituído filtro por ID por filtros de nome e email (busca case-insensitive)
+- Implementado filtro por período de datas (de/até) que retorna todos os status
+- Ajustado coluna "Último Envio" para exibir `submittedAt` real ao invés de `weekStart`
+- Adicionado filtro múltiplo (checkboxes) de status na página de detalhes (`/admin/timesheets/[userId]`)
+- Por padrão, página de detalhes exibe apenas semanas `submitted`
+
+### Frontend - Usuário
+- Corrigido exibição de `adminComment` no timesheet (adicionado campo na interface `WeekTimesheetData`)
+- Implementado visualização de feedback do administrador para semanas devolvidas/rejeitadas

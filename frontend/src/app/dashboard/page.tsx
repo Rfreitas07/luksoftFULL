@@ -63,7 +63,7 @@ export default function UserDashboard() {
         {/* Header da Dashboard */}
         <div className={styles.header}>
           <div className={styles.welcome}>
-            <h1>Bem-vindo, {user.name}!</h1>
+            <h1>Bem-vindo(a), {user.name}!</h1>
             <p>Aqui está um resumo das suas atividades!</p>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function UserDashboard() {
           <div className={styles.sectionHeader}>
             <h2>Meu Perfil</h2>
             <button onClick={handleEditProfile} className={styles.editButton}>
-              <Edit size={16} />
+              <Edit size={10} />
               Editar
             </button>
           </div>
@@ -192,17 +192,17 @@ export default function UserDashboard() {
   className={styles.actionCard}
   onClick={() => router.push('/timesheet')}
 >
-  <Clock size={30} />
+  <Clock size={25} />
   <div>Timesheet</div>
 </button>
             
             <button className={styles.actionCard}>
-              <Calendar size={30} />
+              <Calendar size={25} />
               <div>Ver Relatório Semanal</div>
             </button>
             
             <button className={styles.actionCard}>
-              <Settings size={30} />
+              <Settings size={25} />
               <div>Configurações</div>
             </button>
           </div>

@@ -98,7 +98,10 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
 
   const menuItems = userRole === 'admin' ? [
     { icon: Home, label: 'Dashboard', href: '/admin' },
+     { icon: User, label: 'Meu Perfil', href: '/profile' },
+     { icon: Clock, label: 'Timesheet', href: '/timesheet' },
     { icon: Users, label: 'Gerenciar Usuários', href: '/admin/users' },
+    { icon: Clock, label: 'Gerenciar Ponto', href: '/admin/timesheets' },
     { icon: Shield, label: 'Configurações', href: '/admin/settings' },
   ] : [
     { icon: Home, label: 'Dashboard', href: '/dashboard' },
@@ -238,7 +241,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
                   className={styles.avatarImage}
                 />
               ) : (
-                <User size={30} />
+                <User size={10} />
               )}
             </div>
             <div className={styles.userDetails}>
@@ -250,7 +253,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
           </div>
           
           <button onClick={handleLogout} className={styles.logoutButton}>
-            <LogOut size={25} />
+            <LogOut size={10} />
             <div>Sair</div>
           </button>
         </div>
@@ -258,8 +261,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
 
       {/* Overlay para mobile */}
       {isSidebarOpen && (
-        <div
-          className={styles.overlay}
+        <div className={styles.overlay}
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -270,13 +272,13 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
           <div className={styles.calendarContent} onClick={(e) => e.stopPropagation()}>
             <div className={styles.calendarHeader}>
               <button onClick={() => changeMonth('prev')} className={styles.calendarNavButton}>
-                <ChevronLeft size={25} />
+                <ChevronLeft size={10} />
               </button>
               <h3 className={styles.calendarTitle}>
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
               </h3>
               <button onClick={() => changeMonth('next')} className={styles.calendarNavButton}>
-                <ChevronRight size={25} />
+                <ChevronRight size={10} />
               </button>
             </div>
             
@@ -307,7 +309,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
             onClick={() => setIsSidebarOpen(true)}
             className={styles.menuButton}
           >
-            <Menu size={25} />
+            <Menu size={10} />
           </button>
 
           <div className={styles.headerActions}>
@@ -330,7 +332,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
               onClick={() => setIsCalendarOpen(true)}
               title="Abrir calendário"
             >
-              <Calendar size={25} />
+              <Calendar size={10} />
             </button>
 
             {/* Notificações */}
@@ -338,7 +340,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
               className={styles.notificationButton}
               title="Ver notificações"
             >
-              <Bell size={25} />
+              <Bell size={10} />
               {getUnreadNotificationCount() > 0 && (
                 <div className={styles.notificationBadge}>
                   {getUnreadNotificationCount()}
@@ -357,7 +359,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
                     className={styles.avatarImage}
                   />
                 ) : (
-                  <User size={25} />
+                  <User size={10} />
                 )}
               </div>
               <div className={styles.userNameSmall}>{user.name}</div>

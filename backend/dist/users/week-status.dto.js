@@ -23,7 +23,7 @@ __decorate([
 ], UpdateWeekStatusDto.prototype, "weekStart", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.IsIn)(['draft', 'submitted', 'locked']),
+    (0, class_validator_1.IsIn)(['draft', 'submitted', 'approved', 'returned', 'rejected', 'locked']),
     __metadata("design:type", String)
 ], UpdateWeekStatusDto.prototype, "status", void 0);
 //# sourceMappingURL=week-status.dto.js.map

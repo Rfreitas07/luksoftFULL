@@ -4,6 +4,7 @@ import { MulterModule } from '@nestjs/platform-express';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
 import { User } from './entities/user.entity';
+import { AdminTimesheetsController } from './admin-timesheets.controller';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { User } from './entities/user.entity';
       dest: './uploads',
     }),
   ],
-  controllers: [UsersController],
+ controllers: [UsersController, AdminTimesheetsController],
   providers: [UsersService],
   exports: [UsersService],
 })

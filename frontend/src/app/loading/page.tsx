@@ -70,8 +70,8 @@ export default function LoadingPage() {
           <Image
             src="/logoLuktrans.png"
             alt="Logo Luksoft"
-            width={1250}
-            height={180}
+            width={800}
+            height={150}
             priority
             className={styles.imageLogo}
           />
@@ -79,7 +79,7 @@ export default function LoadingPage() {
       </div>
       
       <h1 className={styles.welcome}>
-        Bem-vindo {user?.name || "Usuário"}!
+        Bem-vindo(a) {user?.name || "Usuário"}!
       </h1>
       
       <div className={styles.contentBox}>

@@ -62,7 +62,7 @@ export default function AdminUsersPage() {
     try {
       setIsLoadingUsers(true);
       setError('');
-      const response = await adminService.getAllUsers(currentPage, 20);
+      const response = await adminService.getAllUsers(currentPage, 8);
       setUsers(response.users);
       setFilteredUsers(response.users);
       setTotalPages(response.pages);
