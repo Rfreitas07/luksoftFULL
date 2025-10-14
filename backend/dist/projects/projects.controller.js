@@ -8,28 +8,162 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProjectsController = void 0;
 const common_1 = require("@nestjs/common");
 const projects_service_1 = require("./projects.service");
+const create_project_dto_1 = require("./dto/create-project.dto");
+const update_project_dto_1 = require("./dto/update-project.dto");
+const manage_week_projects_dto_1 = require("./dto/manage-week-projects.dto");
+const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const roles_guard_1 = require("../auth/roles.guard");
+const roles_decorator_1 = require("../auth/roles.decorator");
 let ProjectsController = class ProjectsController {
     projectsService;
     constructor(projectsService) {
         this.projectsService = projectsService;
     }
-    async findAll() {
+    create(createProjectDto) {
+        return this.projectsService.create(createProjectDto);
+    }
+    findAll() {
         return this.projectsService.findAll();
+    }
+    findActive() {
+        return this.projectsService.findActive();
+    }
+    findOne(id) {
+        return this.projectsService.findOne(id);
+    }
+    update(id, updateProjectDto) {
+        return this.projectsService.update(id, updateProjectDto);
+    }
+    remove(id) {
+        return this.projectsService.remove(id);
+    }
+    toggleActive(id) {
+        return this.projectsService.toggleActive(id);
+    }
+    getUsersInProject(id) {
+        return this.projectsService.getUsersInProject(id);
+    }
+    getUserWeekProjects(req, weekStart) {
+        return this.projectsService.getUserWeekProjects(req.user.userId, weekStart);
+    }
+    setUserWeekProjects(req, dto) {
+        return this.projectsService.setUserWeekProjects(req.user.userId, dto);
+    }
+    addProjectToUserWeek(req, body) {
+        return this.projectsService.addProjectToUserWeek(req.user.userId, body.projectId, body.weekStart);
+    }
+    removeProjectFromUserWeek(req, body) {
+        return this.projectsService.removeProjectFromUserWeek(req.user.userId, body.projectId, body.weekStart);
     }
 };
 exports.ProjectsController = ProjectsController;
 __decorate([
+    (0, common_1.Post)(),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_project_dto_1.CreateProjectDto]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "create", null);
+__decorate([
     (0, common_1.Get)(),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
+    __metadata("design:returntype", void 0)
 ], ProjectsController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('active'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "findActive", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, update_project_dto_1.UpdateProjectDto]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "update", null);
+__decorate([
+    (0, common_1.Delete)(':id'),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "remove", null);
+__decorate([
+    (0, common_1.Patch)(':id/toggle-active'),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "toggleActive", null);
+__decorate([
+    (0, common_1.Get)(':id/users'),
+    (0, common_1.UseGuards)(roles_guard_1.RolesGuard),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "getUsersInProject", null);
+__decorate([
+    (0, common_1.Get)('user/week'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Query)('weekStart')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "getUserWeekProjects", null);
+__decorate([
+    (0, common_1.Post)('user/week'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, manage_week_projects_dto_1.ManageWeekProjectsDto]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "setUserWeekProjects", null);
+__decorate([
+    (0, common_1.Post)('user/week/add'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "addProjectToUserWeek", null);
+__decorate([
+    (0, common_1.Delete)('user/week/remove'),
+    __param(0, (0, common_1.Request)()),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", void 0)
+], ProjectsController.prototype, "removeProjectFromUserWeek", null);
 exports.ProjectsController = ProjectsController = __decorate([
     (0, common_1.Controller)('projects'),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __metadata("design:paramtypes", [projects_service_1.ProjectsService])
 ], ProjectsController);
 //# sourceMappingURL=projects.controller.js.map

@@ -29,8 +29,11 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expirado ou inválido
+    // ✅ Ignorar 401 da rota de login (erro esperado)
+    const isLoginRoute = error.config?.url?.includes('/auth/login');
+    
+    if (error.response?.status === 401 && !isLoginRoute) {
+      // Token expirado ou inválido (em rotas protegidas)
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
@@ -277,10 +280,104 @@ async deleteUser(id: string): Promise<void> {
 }
 };
 
+// ==================== PROJECT SERVICE ====================
 export const projectService = {
-  async getProjects(): Promise<Project[]> {
+  // Listar todos os projetos
+  async getProjects(): Promise<any[]> {
     const response = await api.get('/projects');
     return response.data;
+  },
+
+  // Listar apenas projetos ativos
+  async getActiveProjects(): Promise<any[]> {
+    const response = await api.get('/projects/active');
+    return response.data;
+  },
+
+  // Buscar projeto por ID
+  async getProject(id: number): Promise<any> {
+    const response = await api.get(`/projects/${id}`);
+    return response.data;
+  },
+
+  // Criar projeto (admin)
+  async createProject(data: {
+    name: string;
+    description?: string;
+    client?: string;
+    code?: string;
+    startDate?: string;
+    endDate?: string;
+    color?: string;
+  }): Promise<any> {
+    const response = await api.post('/projects', data);
+    return response.data;
+  },
+
+  // Atualizar projeto (admin)
+  async updateProject(id: number, data: {
+    name?: string;
+    description?: string;
+    client?: string;
+    code?: string;
+    startDate?: string;
+    endDate?: string;
+    color?: string;
+    isActive?: boolean;
+  }): Promise<any> {
+    const response = await api.patch(`/projects/${id}`, data);
+    return response.data;
+  },
+
+  // Excluir projeto (admin)
+  async deleteProject(id: number): Promise<void> {
+    await api.delete(`/projects/${id}`);
+  },
+
+  // Ativar/desativar projeto (admin)
+  async toggleActive(id: number): Promise<any> {
+    const response = await api.patch(`/projects/${id}/toggle-active`);
+    return response.data;
+  },
+
+  // Buscar usuários trabalhando no projeto (admin)
+  async getUsersInProject(id: number): Promise<any[]> {
+    const response = await api.get(`/projects/${id}/users`);
+    return response.data;
+  },
+
+  // ==================== PROJETOS DO USUÁRIO POR SEMANA ====================
+
+  // Buscar projetos da semana do usuário
+  async getUserWeekProjects(weekStart: string): Promise<any[]> {
+    const response = await api.get('/projects/user/week', {
+      params: { weekStart }
+    });
+    return response.data;
+  },
+
+  // Definir projetos da semana (substitui todos)
+  async setUserWeekProjects(weekStart: string, projectIds: number[]): Promise<any[]> {
+    const response = await api.post('/projects/user/week', {
+      weekStart,
+      projectIds
+    });
+    return response.data;
+  },
+
+  // Adicionar projeto na semana
+  async addProjectToWeek(projectId: number, weekStart: string): Promise<void> {
+    await api.post('/projects/user/week/add', {
+      projectId,
+      weekStart
+    });
+  },
+
+  // Remover projeto da semana
+  async removeProjectFromWeek(projectId: number, weekStart: string): Promise<void> {
+    await api.delete('/projects/user/week/remove', {
+      data: { projectId, weekStart }
+    });
   },
 };
 // Serviços de Admin

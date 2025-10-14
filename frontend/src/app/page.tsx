@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react";
 import styles from "./page.module.css";
-import { LoginCredentials, ApiError } from "@/types";
+import { LoginCredentials, ApiError } from "@/types"; 
 
 import Image from "next/image";
 import { useAuth } from '@/context/AuthContext';
@@ -25,14 +25,15 @@ export default function LoginPage() {
     handleSubmit,
     formState: { errors },
     setError,
+    clearErrors,
   } = useForm<LoginCredentials>();
   
   const { login } = useAuth();
 
-  // LOGIN SIMPLIFICADO
   const onSubmit = async (data: LoginCredentials) => {
     setIsLoading(true);
     setLoginStatus('loading');
+    clearErrors('root');
     
     try {
       console.log('Iniciando processo de login...');
@@ -42,11 +43,11 @@ export default function LoginPage() {
       setLoginStatus('success');
       
       setTimeout(() => {
-        const isFirstAccess = Boolean((response.user as any).isFirstAccess);
+        const isFirstAccess = Boolean((response.user as any)?.isFirstAccess);
         console.log('isFirstAccess:', isFirstAccess);
         
         if (isFirstAccess) {
-         setShowFirstAccessModal(true);  // ← Mostrar modal
+         setShowFirstAccessModal(true);
         } else {
           router.push("/loading");
         }
@@ -61,7 +62,11 @@ export default function LoginPage() {
         apiError.response?.data?.message ||
         apiError.message ||
         "Erro ao fazer login. Tente novamente.";
-      setError("root", { message: errorMessage });
+      
+      setError("root", { type: "manual", message: errorMessage });
+
+      
+
     } finally {
       setIsLoading(false);
     }
@@ -75,8 +80,8 @@ export default function LoginPage() {
             <Image 
               src="/refresh.png" 
               alt="Carregando" 
-              width={55} 
-              height={55}
+              width={35} 
+              height={35}
               className={styles.iconLoading}
             />
           </div>
@@ -88,21 +93,21 @@ export default function LoginPage() {
       );
     }
     
-    if (errors.root) {
+    if (loginStatus === 'error' && errors.root) {
       return (
         <div className={styles.statusDisplay}>
           <div className={styles.statusIcon}>
             <Image 
               src="/erro.png" 
               alt="Erro" 
-              width={55} 
-              height={55}
+              width={35} 
+              height={35}
               className={styles.iconError}
             />
           </div>
           <div className={styles.statusText}>
             <h3>Erro...</h3>
-            <p>Credenciais inválidas. Por favor tente novamente!</p>
+            <p>{errors.root.message}</p>
           </div>
         </div>
       );
@@ -115,8 +120,8 @@ export default function LoginPage() {
             <Image 
               src="/check.png" 
               alt="Sucesso" 
-              width={55} 
-              height={55}
+              width={35} 
+              height={35}
               className={styles.iconSuccess}
             />
           </div>
@@ -208,10 +213,6 @@ export default function LoginPage() {
                     </span>
                   )}
                 </div>
-
-                {errors.root && (
-                  <div className={styles.errorMessage}>{errors.root.message}</div>
-                )}
                 
                 <button
                   type="button"
@@ -246,14 +247,13 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Modal de Reset de Senha */}
       <ResetPasswordModal 
         isOpen={showResetModal}
         onClose={() => setShowResetModal(false)}
       />
       {showFirstAccessModal && (
-  <FirstAccessModal onSuccess={() => setShowFirstAccessModal(false)} />
-)}
+        <FirstAccessModal onSuccess={() => setShowFirstAccessModal(false)} />
+      )}
     </div>
   );
 }

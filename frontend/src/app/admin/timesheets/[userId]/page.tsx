@@ -36,36 +36,52 @@ export default function UserTimesheetsDetailsPage() {
   }, [statusFilters, dateFromFilter, dateToFilter, allWeeksDetails]);
 
   const loadAllWeeksDetails = async () => {
-    try {
-      setLoading(true);
-      const timesheetsList = await adminService.getTimesheetList({ userId });
-      
-      const detailsPromises = timesheetsList.map(ts => 
-        adminService.getTimesheetDetails(userId, ts.weekStart)
-      );
-      
-      const allDetails = await Promise.all(detailsPromises);
-      allDetails.sort((a, b) => b.weekStart.localeCompare(a.weekStart));
-      
-      setAllWeeksDetails(allDetails);
-      
-      if (allDetails.length > 0) {
-        setUserName(allDetails[0].userName);
-        setUserEmail(allDetails[0].userEmail);
-        
-        const initialComments: Record<string, string> = {};
-        allDetails.forEach(week => {
-          initialComments[week.weekStart] = week.adminComment || '';
-        });
-        setComments(initialComments);
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao carregar detalhes');
-      console.error('Erro:', err);
-    } finally {
-      setLoading(false);
+  try {
+    setLoading(true);
+    
+    // 🆕 Buscar dados do usuário E todos os timesheets (sem filtro de status)
+    const [userData, timesheetsList] = await Promise.all([
+      adminService.getUserById(userId),
+      adminService.getTimesheetList({ userId }) // Todos os status do usuário
+    ]);
+    
+    // 🆕 Setar dados do usuário primeiro
+    setUserName(userData.name);
+    setUserEmail(userData.email);
+    
+    // Se não tiver nenhum timesheet
+    if (timesheetsList.length === 0) {
+      setAllWeeksDetails([]);
+      return;
     }
-  };
+    
+    // Buscar detalhes de cada semana
+    const detailsPromises = timesheetsList.map(ts => 
+      adminService.getTimesheetDetails(userId, ts.weekStart)
+    );
+    
+    const allDetails = await Promise.all(detailsPromises);
+    allDetails.sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+    
+    setAllWeeksDetails(allDetails);
+    
+    // Inicializa comentários
+    const initialComments: Record<string, string> = {};
+    allDetails.forEach(week => {
+      initialComments[week.weekStart] = week.adminComment || '';
+    });
+    setComments(initialComments);
+    
+  } catch (err: any) {
+    setError(err.response?.data?.message || 'Erro ao carregar detalhes');
+    console.error('Erro:', err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+
 
   // 🆕 Alternar seleção de status (checkbox)
   const toggleStatusFilter = (status: string) => {
@@ -144,24 +160,21 @@ export default function UserTimesheetsDetailsPage() {
     return `${hours}h${mins}min`;
   };
 
-  const formatDate = (dateStr: string): string => {
-    try {
-      const date = new Date(dateStr);
-      const day = String(date.getDate()).padStart(2, '0');
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      const year = date.getFullYear();
-      return `${day}/${month}/${year}`;
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const getDayName = (dateStr: string): string => {
+ const formatDate = (dateStr: string): string => {
+  try {
     const [year, month, day] = dateStr.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-    const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    return days[date.getDay()];
-  };
+    return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+  } catch {
+    return dateStr;
+  }
+};
+
+const getDayName = (dateStr: string): string => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  return days[date.getDay()];
+};
 
   const getStatusBadge = (status: string) => {
     const badges: Record<string, { label: string; className: string }> = {
@@ -370,9 +383,7 @@ export default function UserTimesheetsDetailsPage() {
                 )}
 
                 {week.weekStatus === 'submitted' && (
-                  <div className={styles.actionsCard}>
-                    <h4>Ações do Administrador</h4>
-                    
+                  <div className={styles.actionsCard}>                 
                     <div className={styles.commentBox}>
                       <label>Comentário (obrigatório para devolver/reprovar):</label>
                       <textarea
@@ -388,28 +399,40 @@ export default function UserTimesheetsDetailsPage() {
                     </div>
 
                     <div className={styles.actionButtons}>
-                      <button
-                        onClick={() => handleAction(week.weekStart, 'approved')}
-                        className={styles.btnApprove}
-                        disabled={processing !== null}
-                      >
-                        ✅ Aprovar
-                      </button>
-                      <button
-                        onClick={() => handleAction(week.weekStart, 'returned')}
-                        className={styles.btnReturn}
-                        disabled={processing !== null}
-                      >
-                        ↩️ Devolver
-                      </button>
-                      <button
-                        onClick={() => handleAction(week.weekStart, 'rejected')}
-                        className={styles.btnReject}
-                        disabled={processing !== null}
-                      >
-                        ❌ Reprovar
-                      </button>
-                    </div>
+  <button
+    onClick={() => handleAction(week.weekStart, 'approved')}
+    className={styles.btnApprove}
+    disabled={processing !== null}
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+    Aprovar
+  </button>
+  
+  <button
+    onClick={() => handleAction(week.weekStart, 'returned')}
+    className={styles.btnReturn}
+    disabled={processing !== null}
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+    </svg>
+    Devolver
+  </button>
+  
+  <button
+    onClick={() => handleAction(week.weekStart, 'rejected')}
+    className={styles.btnReject}
+    disabled={processing !== null}
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"/>
+      <line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+    Reprovar
+  </button>
+</div>
                   </div>
                 )}
 

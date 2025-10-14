@@ -1,0 +1,340 @@
+.container {
+  padding: var(--spacing-xl);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.loading {
+  text-align: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+}
+
+.header {
+   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 0 var(--spacing-xl) 0;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.header h1 {
+ color: #005E83;
+  font-size: var(--font-size-h1);
+  font-weight: 600;
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.header p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.btnNew {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: linear-gradient(135deg, #005E83 0%, #00a8e8 100%);
+  color: white;
+  border: none;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-size-md);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnNew:hover {
+  background: #004d6d;
+  transform: translateY(-2px);
+}
+
+.error {
+  background: #fee;
+  border: 1px solid #fcc;
+  color: #c33;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+/* Filtros compactos */
+.filters {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filterBtn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  transition: all 0.2s;
+  color: #005E83;
+}
+
+.filterBtn:hover {
+  background: #f9fafb;
+color: #005E83;
+}
+
+.filterBtn.active {
+  background: linear-gradient(135deg, #005E83 0%, #00a8e8 100%);
+  color: white;
+  border: none;
+}
+
+/* Lista de projetos - Cards compactos */
+.projectsList {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.projectCard {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  transition: all 0.2s;
+}
+
+.projectCard:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-color: #d1d5db;
+}
+
+.projectHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+}
+
+.projectColor {
+  width: 12px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.projectTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.projectTitle h3 {
+  font-size: var(--font-size-md);
+  margin: 0 0 4px 0;
+  font-weight: 600;
+  color: #005E83;
+}
+
+.projectCode {
+  display: inline-block;
+  background: #f3f4f6;
+  color: #6b7280;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.projectStatus {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.projectDescription {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-xs);
+  padding-left: 1rem;
+  line-height: 1.4;
+}
+
+.projectMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+  margin-bottom: 0;
+  padding-left: 1rem;
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.metaItem svg {
+  color: #9ca3af;
+  width: 14px;
+  height: 14px;
+}
+
+.statusActive {
+  display: inline-block;
+  background: #d1fae5;
+  color: #065f46;
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.statusInactive {
+  display: inline-block;
+  background: #fee;
+  color: #991b1b;
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.projectActions {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.projectActions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.projectActions button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btnEdit {
+  color: #005E83;
+  border-color: rgba(0, 94, 131, 0.3);
+}
+
+.btnEdit:hover {
+  background: #005E83;
+  color: white;
+  border-color: #005E83;
+}
+
+.btnToggle {
+  color: #6b7280;
+}
+
+.btnToggle:hover {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+
+.btnDelete {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+.btnDelete:hover {
+  background: #dc2626;
+  color: white;
+  border-color: #dc2626;
+}
+
+.empty {
+  text-align: center;
+  padding: var(--spacing-xxl);
+  color: var(--color-text-secondary);
+}
+
+.empty p {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.btnNewEmpty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: #005E83;
+  color: white;
+  border: none;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnNewEmpty:hover {
+  background: #004d6d;
+  transform: translateY(-2px);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-md);
+  }
+
+  .header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .btnNew {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .projectCard {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  .projectColor {
+    display: none;
+  }
+
+  .projectDescription {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .projectMeta {
+    flex-wrap: wrap;
+  }
+
+  .projectActions {
+    justify-content: flex-end;
+  }
+}

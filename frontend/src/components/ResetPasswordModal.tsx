@@ -147,26 +147,29 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
     <div className={styles["modal-overlay"]}>
       <div className={styles["modal-content"]}>
         <div className={styles.containerImagem}>
+          
             <Image 
-              src="/forgot-password.jpeg" 
-              alt="Carregando" 
-              width={200} 
+              src="/forgot-password.jpg" 
+              alt="Recuperar senha" 
+              width={500} 
               height={200}
               className={styles.imagem}
+               style={{ objectFit: 'contain' }}
             />
           </div>
+          <button onClick={handleClose} className={styles["close-button"]}>
+            <X size={25} />
+          </button>
         <div className={styles["modal-header"]}>
           <h2>Redefinir Senha</h2>
-          <button onClick={handleClose} className={styles["close-button"]}>
-            <X size={30} />
-          </button>
+          
         </div>
 
         <div className={styles["modal-body"]}>
           <div className={styles["form-group"]}>
             <label htmlFor="email">Email</label>
             <div className={styles["input-wrapper"]}>
-              <Mail className={styles["input-icon"]} size={20} />
+              <Mail className={styles["input-icon"]} size={15} />
               <input
                 id="email"
                 type="email"
@@ -186,7 +189,6 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
           >
             {isLoading && step === 'initial' ? 'Gerando...' : 'Gerar Token'}
           </button>
-
           {step !== 'initial' && (
             <div className={`${styles["step-indicator"]} ${styles.success}`}>
               <CheckCircle size={16} />
@@ -197,7 +199,7 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
           <div className={styles["form-group"]}>
             <label htmlFor="token">Cole o Token</label>
             <div className={styles["input-wrapper"]}>
-              <Key className={styles["input-icon"]} size={20} />
+              <Key className={styles["input-icon"]} size={15} />
               <input
                 id="token"
                 type="text"
@@ -220,7 +222,7 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
 
           {step === 'token-validated' && (
             <div className={`${styles["step-indicator"]} ${styles.success}`}>
-              <CheckCircle size={16} />
+              <CheckCircle size={15} />
               Token válido! Agora defina sua nova senha.
             </div>
           )}
@@ -228,7 +230,7 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
           <div className={styles["form-group"]}>
             <label htmlFor="newPassword">Nova Senha</label>
             <div className={styles["input-wrapper"]}>
-              <Lock className={styles["input-icon"]} size={20} />
+              <Lock className={styles["input-icon"]} size={15} />
               <input
                 id="newPassword"
                 type="password"
@@ -244,7 +246,7 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
           <div className={styles["form-group"]}>
             <label htmlFor="confirmPassword">Confirmar Nova Senha</label>
             <div className={styles["input-wrapper"]}>
-              <Lock className={styles["input-icon"]} size={20} />
+              <Lock className={styles["input-icon"]} size={15} />
               <input
                 id="confirmPassword"
                 type="password"
@@ -256,7 +258,6 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
               />
             </div>
           </div>
-
           {step === 'token-validated' && (
             <div className={styles["password-requirements"]}>
               <h4>Requisitos da senha:</h4>
@@ -267,7 +268,6 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
               </ul>
             </div>
           )}
-
           <button
             onClick={handleSavePassword}
             disabled={step !== 'token-validated' || isLoading}
@@ -278,7 +278,7 @@ export default function ResetPasswordModal({ isOpen, onClose }: ResetPasswordMod
 
           {step === 'password-changed' && (
             <div className={`${styles["step-indicator"]} ${styles.success} ${styles.final}`}>
-              <CheckCircle size={16} />
+              <CheckCircle size={15} />
               Senha alterada com sucesso! Fechando modal...
             </div>
           )}

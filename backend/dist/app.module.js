@@ -16,6 +16,7 @@ const projects_module_1 = require("./projects/projects.module");
 const user_entity_1 = require("./users/entities/user.entity");
 const project_entity_1 = require("./projects/entities/project.entity");
 const admin_module_1 = require("./admin/admin.module");
+const user_week_project_entity_1 = require("./projects/entities/user-week-project.entity");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -30,7 +31,7 @@ exports.AppModule = AppModule = __decorate([
                 username: process.env.DB_USERNAME || 'postgres',
                 password: process.env.DB_PASSWORD || 'password',
                 database: process.env.DB_DATABASE || 'myapp',
-                entities: [user_entity_1.User, project_entity_1.Project],
+                entities: [user_entity_1.User, project_entity_1.Project, user_week_project_entity_1.UserWeekProject],
                 synchronize: true,
             }),
             auth_module_1.AuthModule,

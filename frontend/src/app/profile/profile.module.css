@@ -93,7 +93,7 @@
   justify-content: center;
   gap: var(--spacing-sm);
   background: linear-gradient(135deg, #005E83 0%, #00a8e8 100%);
-  color: #ffffff;
+  color:  #ccf2fc;
   font-size: var(--font-size-md);
   font-weight: 500;
   border: none;
@@ -246,7 +246,7 @@
   justify-content: center;
   gap: var(--spacing-sm);
   background: linear-gradient(135deg, #005E83 0%, #00a8e8 100%);
-  color: #ffffff;
+  color:  #ccf2fc;
   border: none;
   height: 35px;
   padding: 0 var(--spacing-lg);

@@ -273,12 +273,12 @@
   font-size: var(--font-size-h2);
   font-weight: 700;
   color: #ffffff;
-  margin: 0 0 var(--spacing-sm) 0;
+  margin: 0 0 var(--spacing-xs) 0;
   text-align: center;
 }
 
 .forgotSubtitle {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   color: #e5e7eb;
   margin: 0 0 var(--spacing-xl) 0;
   text-align: center;
@@ -291,16 +291,16 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin-top: var(--spacing-2xl);
+  margin-top: var(--spacing-lg);
 }
 
 .statusIcon {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-xs);
 }
 
 .statusIcon svg {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
 }
 
 .iconLoading {
@@ -309,14 +309,14 @@
 
 .statusText h3 {
   margin: 0 0 var(--spacing-sm) 0;
-  font-size: var(--font-size-h2);
+  font-size: var(--font-size-h1);
   font-weight: 600;
   color: white;
 }
 
 .statusText p {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   color: #e5e7eb;
   line-height: 1.4;
 }

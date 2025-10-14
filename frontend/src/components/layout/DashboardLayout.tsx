@@ -16,7 +16,8 @@ import {
   Bell,
   Calendar,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+   Briefcase
 } from 'lucide-react';
 import { useAuth, useUserSync } from '@/context/AuthContext';
 import styles from './DashboardLayout.module.css';
@@ -99,6 +100,7 @@ export default function DashboardLayout({ children, userRole }: DashboardLayoutP
   const menuItems = userRole === 'admin' ? [
     { icon: Home, label: 'Dashboard', href: '/admin' },
      { icon: User, label: 'Meu Perfil', href: '/profile' },
+     { icon: Briefcase, label: 'Projetos', href: '/admin/projects' },
      { icon: Clock, label: 'Timesheet', href: '/timesheet' },
     { icon: Users, label: 'Gerenciar Usuários', href: '/admin/users' },
     { icon: Clock, label: 'Gerenciar Ponto', href: '/admin/timesheets' },

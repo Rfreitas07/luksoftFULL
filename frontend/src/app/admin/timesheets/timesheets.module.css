@@ -111,8 +111,6 @@ font-size: var(--font-size-sm);
 }
 
 .filtersCard {
-  justify-content: space-between;
-  gap: var(--spacing-md);
   background: white;
   padding: var(--spacing-md);
   border-radius: var(--radius-md);
@@ -122,16 +120,30 @@ font-size: var(--font-size-sm);
 }
 
 .filtersCard h3 {
-  margin: 0 0 var(--spacing-md) 0;
+  margin: 0 0 var(--spacing-sm) 0;
   font-size: var(--font-size-base);
   color: #005E83;
   font-weight: 600;
 }
 
+/* 🆕 Container principal dos filtros */
 .filtersGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* 🆕 Segunda linha: Nome e Email lado a lado */
+.fitersAutomatic {
   display: grid;
-  
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+/* 🆕 Terceira linha: Período + Botões */
+.filtersPeriodo {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
   gap: var(--spacing-md);
   align-items: end;
 }
@@ -139,7 +151,6 @@ font-size: var(--font-size-sm);
 .filterGroup {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: var(--spacing-xs);
 }
 
@@ -151,14 +162,13 @@ font-size: var(--font-size-sm);
 
 .filterGroup input,
 .filterGroup select {
-  padding: var(--spacing-xs) var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-md);
   border: 1px solid #e2e8f0;
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   transition: border-color 0.2s;
   min-height: 25px;
   font-family: inherit;
- 
 }
 
 .filterGroup input:focus,

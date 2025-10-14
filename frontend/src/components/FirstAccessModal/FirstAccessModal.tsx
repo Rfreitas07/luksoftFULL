@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, AlertCircle, X } from 'lucide-react';
 import { authService } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import styles from './FirstAccessModal.module.css';
 
+import Image from "next/image";
 interface FirstAccessModalProps {
   onSuccess: () => void;
 }
@@ -78,8 +79,25 @@ export default function FirstAccessModal({ onSuccess }: FirstAccessModalProps) {
   return (
     <div className={styles.overlay}>
       <div className={styles.modal}>
+        <Image
+                src="/forgot-password.jpg"
+                alt="forgot-password"
+                width={750}
+                height={100}
+                priority
+                className={styles.imageForgot}
+                />
+                <button
+    type="button"
+    onClick={onSuccess}
+    className={styles.closeButton}
+    aria-label="Fechar"
+  >
+    <X size={24} />
+  </button>
         <div className={styles.header}>
-          <Lock size={32} className={styles.icon} />
+          
+          <Lock size={22} className={styles.icon} />
           <h2>Primeiro Acesso</h2>
           <p>Por segurança, altere sua senha padrão</p>
         </div>

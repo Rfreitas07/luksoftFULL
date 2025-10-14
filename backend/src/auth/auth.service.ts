@@ -31,9 +31,26 @@ export class AuthService {
   async login(loginDto: LoginDto) {
     const user = await this.usersService.findByEmail(loginDto.email);
     
+ console.log('🔍 DEBUG LOGIN - Email:', loginDto.email);
+  console.log('🔍 DEBUG LOGIN - Usuário encontrado:', !!user);
+  console.log('🔍 DEBUG LOGIN - isActive:', user?.isActive);
+  console.log('🔍 DEBUG LOGIN - isActive type:', typeof user?.isActive);
+  console.log('🔍 DEBUG LOGIN - Dados completos do user:', JSON.stringify(user, null, 2));
+
+
     if (!user || !(await bcrypt.compare(loginDto.password, user.password))) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
+
+// ✅ NOVO: Verificar se usuário está ativo
+
+console.log('🚨 CHECKPOINT: Verificando isActive...');
+  console.log('🚨 user.isActive === false:', user.isActive === false);
+  console.log('🚨 !user.isActive:', !user.isActive);
+
+  if (user.isActive === false) {
+    throw new UnauthorizedException('Usuário inativo. Contate o administrador para reativar sua conta.');
+  }
 
     // DETECTAR PRIMEIRO ACESSO (senha padrão "123456")
     const isFirstAccess = user.isFirstAccess || loginDto.password === '123456';

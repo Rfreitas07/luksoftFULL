@@ -11,6 +11,18 @@ export class Project {
   @Column({ length: 500, nullable: true })
   description: string;
 
+  @Column({ length: 100, nullable: true })
+  client?: string;
+
+  @Column({ length: 50, unique: true, nullable: true })
+  code?: string;
+
+  @Column({ type: 'date', nullable: true })
+  startDate?: Date;
+
+  @Column({ type: 'date', nullable: true })
+  endDate?: Date;
+
   @Column({ length: 7, default: '#3B82F6' })
   color: string;
 

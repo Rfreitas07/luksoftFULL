@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   User, 
@@ -12,12 +12,37 @@ import {
 } from 'lucide-react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
 import { useAuth, useUserSync } from '@/context/AuthContext';
+import { userService, projectService } from '@/lib/api';
 import styles from './page.module.css';
+
+interface WeekData {
+  date: string;
+  projects: Record<string, number>;
+}
+
+interface WeekTimesheet {
+  weekStart: string;
+  weekEnd: string;
+  weekStatus?: string;
+  data: WeekData[];
+}
+
+interface Project {
+  id: number;
+  name: string;
+  isActive: boolean;
+}
 
 export default function UserDashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
-  const { syncVersion } = useUserSync(); // Para sincronização automática
+  const { syncVersion } = useUserSync();
   const router = useRouter();
+
+  // Estados para os dados do timesheet
+  const [horasHoje, setHorasHoje] = useState<number>(0);
+  const [horasSemana, setHorasSemana] = useState<number>(0);
+  const [projetosAtivos, setProjetosAtivos] = useState<number>(0);
+  const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
     // Verificar se está autenticado
@@ -33,6 +58,50 @@ export default function UserDashboard() {
     }
   }, [isLoading, isAuthenticated, user, router]);
 
+  // Carregar dados do timesheet
+  useEffect(() => {
+    const carregarDadosTimesheet = async () => {
+      if (!user) return;
+
+      try {
+        setLoadingStats(true);
+
+        // Carregar dados da semana atual (offset = 0)
+        const [timesheetData, projectsData] = await Promise.all([
+          userService.getWeekTimesheet(0),
+          projectService.getProjects()
+        ]);
+
+        // Calcular horas de hoje
+        const hoje = new Date().toISOString().split('T')[0];
+        const dadosHoje = timesheetData.data.find((day: WeekData) => day.date === hoje);
+        const minutosHoje = dadosHoje 
+          ? Object.values(dadosHoje.projects).reduce((sum, min) => sum + min, 0)
+          : 0;
+        setHorasHoje(minutosHoje);
+
+        // Calcular total de horas da semana
+        const minutosSemana = timesheetData.data.reduce(
+          (total: number, day: WeekData) => 
+            total + Object.values(day.projects).reduce((sum, min) => sum + min, 0),
+          0
+        );
+        setHorasSemana(minutosSemana);
+
+        // Contar projetos ativos
+        const projetosAtivosCount = projectsData.filter((p: Project) => p.isActive).length;
+        setProjetosAtivos(projetosAtivosCount);
+
+      } catch (error) {
+        console.error('Erro ao carregar dados do timesheet:', error);
+      } finally {
+        setLoadingStats(false);
+      }
+    };
+
+    carregarDadosTimesheet();
+  }, [user]);
+
   const handleEditProfile = () => {
     router.push('/profile');
   };
@@ -41,6 +110,21 @@ export default function UserDashboard() {
     if (!user?.avatar) return null;
     if (user.avatar.startsWith('http')) return user.avatar;
     return `http://localhost:3000${user.avatar}`;
+  };
+
+  const formatMinutes = (minutes: number): string => {
+    if (minutes === 0) return '0h';
+    
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    
+    if (hours > 0 && remainingMinutes > 0) {
+      return `${hours}h${remainingMinutes}min`;
+    } else if (hours > 0) {
+      return `${hours}h`;
+    } else {
+      return `${remainingMinutes}min`;
+    }
   };
 
   // Loading state
@@ -76,7 +160,9 @@ export default function UserDashboard() {
             </div>
             <div className={styles.statContent}>
               <h3>Horas Hoje</h3>
-              <p className={styles.statValue}>8h 30min</p>
+              <p className={styles.statValue}>
+                {loadingStats ? 'Carregando...' : formatMinutes(horasHoje)}
+              </p>
               <small>Meta: 8h</small>
             </div>
           </div>
@@ -87,7 +173,9 @@ export default function UserDashboard() {
             </div>
             <div className={styles.statContent}>
               <h3>Horas Semana</h3>
-              <p className={styles.statValue}>42h 15min</p>
+              <p className={styles.statValue}>
+                {loadingStats ? 'Carregando...' : formatMinutes(horasSemana)}
+              </p>
               <small>Meta: 40h</small>
             </div>
           </div>
@@ -98,8 +186,10 @@ export default function UserDashboard() {
             </div>
             <div className={styles.statContent}>
               <h3>Projetos Ativos</h3>
-              <p className={styles.statValue}>3</p>
-              <small>Em andamento</small>
+              <p className={styles.statValue}>
+                {loadingStats ? '...' : projetosAtivos}
+              </p>
+              <small>Disponíveis</small>
             </div>
           </div>
         </div>
@@ -120,7 +210,7 @@ export default function UserDashboard() {
               <div className={styles.avatar}>
                 {getAvatarUrl() ? (
                   <img 
-                    key={`avatar-dashboard-${syncVersion}`} // Usar syncVersion para sincronização
+                    key={`avatar-dashboard-${syncVersion}`}
                     src={getAvatarUrl()!} 
                     alt="Avatar" 
                     className={styles.avatarImage}
@@ -189,12 +279,12 @@ export default function UserDashboard() {
           <div className={styles.actionsGrid}>
             
             <button 
-  className={styles.actionCard}
-  onClick={() => router.push('/timesheet')}
->
-  <Clock size={25} />
-  <div>Timesheet</div>
-</button>
+              className={styles.actionCard}
+              onClick={() => router.push('/timesheet')}
+            >
+              <Clock size={25} />
+              <div>Timesheet</div>
+            </button>
             
             <button className={styles.actionCard}>
               <Calendar size={25} />

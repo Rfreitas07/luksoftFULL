@@ -15,6 +15,10 @@ let Project = class Project {
     id;
     name;
     description;
+    client;
+    code;
+    startDate;
+    endDate;
     color;
     isActive;
     createdAt;
@@ -33,6 +37,22 @@ __decorate([
     (0, typeorm_1.Column)({ length: 500, nullable: true }),
     __metadata("design:type", String)
 ], Project.prototype, "description", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ length: 100, nullable: true }),
+    __metadata("design:type", String)
+], Project.prototype, "client", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ length: 50, unique: true, nullable: true }),
+    __metadata("design:type", String)
+], Project.prototype, "code", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'date', nullable: true }),
+    __metadata("design:type", Date)
+], Project.prototype, "startDate", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'date', nullable: true }),
+    __metadata("design:type", Date)
+], Project.prototype, "endDate", void 0);
 __decorate([
     (0, typeorm_1.Column)({ length: 7, default: '#3B82F6' }),
     __metadata("design:type", String)

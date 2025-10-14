@@ -7,6 +7,7 @@ import { ProjectsModule } from './projects/projects.module';
 import { User } from './users/entities/user.entity';
 import { Project } from './projects/entities/project.entity';
 import { AdminModule } from './admin/admin.module';
+import { UserWeekProject } from './projects/entities/user-week-project.entity';
 
 
 @Module({
@@ -19,7 +20,7 @@ import { AdminModule } from './admin/admin.module';
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_DATABASE || 'myapp',
-      entities: [User, Project],
+      entities: [User, Project, UserWeekProject],
       synchronize: true,
     }),
     AuthModule,

@@ -1,11 +1,15 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import DashboardLayout from '@/components/layout/DashboardLayout';
-import { adminService, TimesheetStatistics, TimesheetListItem } from '@/lib/api';
-import styles from './timesheets.module.css';
-import { Clock, RotateCcw, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import {
+  adminService,
+  TimesheetStatistics,
+  TimesheetListItem,
+} from "@/lib/api";
+import styles from "./timesheets.module.css";
+import { Clock, RotateCcw, X, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface UserTimesheetSummary {
   userId: number;
@@ -21,158 +25,212 @@ interface UserTimesheetSummary {
 
 export default function AdminTimesheetsPage() {
   const router = useRouter();
-  const [statistics, setStatistics] = useState<TimesheetStatistics | null>(null);
-  const [timesheets, setTimesheets] = useState<TimesheetListItem[]>([]);
-  const [userSummaries, setUserSummaries] = useState<UserTimesheetSummary[]>([]);
+  const [statistics, setStatistics] = useState<TimesheetStatistics | null>(
+    null
+  );
+  const [allTimesheets, setAllTimesheets] = useState<TimesheetListItem[]>([]); // 🆕 Todos os timesheets
+  const [displayedTimesheets, setDisplayedTimesheets] = useState<
+    TimesheetListItem[]
+  >([]); // 🆕 Filtrados
+  const [userSummaries, setUserSummaries] = useState<UserTimesheetSummary[]>(
+    []
+  );
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   // Paginação
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
 
   // Filtros
-  const [statusFilter, setStatusFilter] = useState<string>('');
-const [userNameFilter, setUserNameFilter] = useState<string>(''); // 🆕 Nome
-const [userEmailFilter, setUserEmailFilter] = useState<string>(''); // 🆕 Email
-const [dateFromFilter, setDateFromFilter] = useState<string>(''); // 🆕 Data inicial
-const [dateToFilter, setDateToFilter] = useState<string>('');
+  const [userNameFilter, setUserNameFilter] = useState<string>("");
+  const [userEmailFilter, setUserEmailFilter] = useState<string>("");
+  const [dateFromFilter, setDateFromFilter] = useState<string>("");
+  const [dateToFilter, setDateToFilter] = useState<string>("");
 
   useEffect(() => {
     loadData();
   }, []);
 
+  // 🆕 Aplicar filtros automaticamente quando mudar nome/email
+  useEffect(() => {
+    applyFilters();
+  }, [userNameFilter, userEmailFilter, allTimesheets]);
+
   // Resetar para página 1 quando filtros mudarem
   useEffect(() => {
-  setCurrentPage(1);
-}, [userNameFilter, userEmailFilter, dateFromFilter, dateToFilter]); // 🆕 Novos filtros
-  const groupTimesheetsByUser = (timesheetsList: TimesheetListItem[]): UserTimesheetSummary[] => {
-  const userMap = new Map<number, UserTimesheetSummary>();
-const submittedTimesheets = timesheetsList.filter(ts => ts.status === 'submitted');
-  timesheetsList.forEach(timesheet => {
-    if (!userMap.has(timesheet.userId)) {
-      userMap.set(timesheet.userId, {
-        userId: timesheet.userId,
-        userName: timesheet.userName,
-        userEmail: timesheet.userEmail,
-        totalWeeks: 0,
-        lastSubmissionDate: timesheet.submittedAt 
-          ? new Date(timesheet.submittedAt).toISOString() 
-          : timesheet.weekStart,
-        pendingCount: 0,
-        approvedCount: 0,
-        returnedCount: 0,
-        rejectedCount: 0,
-      });
-    }
+    setCurrentPage(1);
+  }, [userNameFilter, userEmailFilter, dateFromFilter, dateToFilter]);
 
-    const userSummary = userMap.get(timesheet.userId)!;
-    userSummary.totalWeeks++;
+  const groupTimesheetsByUser = (
+    timesheetsList: TimesheetListItem[]
+  ): UserTimesheetSummary[] => {
+    const userMap = new Map<number, UserTimesheetSummary>();
 
-    // Atualizar com a data de envio MAIS RECENTE
-    const currentSubmittedAt = timesheet.submittedAt 
-      ? new Date(timesheet.submittedAt).toISOString()
-      : timesheet.weekStart;
-      
-    if (currentSubmittedAt > userSummary.lastSubmissionDate) {
-      userSummary.lastSubmissionDate = currentSubmittedAt;
-    }
+    // 🆕 Só filtra por 'submitted' se não houver filtro de nome/email
+    const hasUserFilter = userNameFilter || userEmailFilter;
+    const filteredList = hasUserFilter
+      ? timesheetsList
+      : timesheetsList.filter((ts) => ts.status === "submitted");
 
-   
-     userSummary.pendingCount++;
-   
-  });
+    filteredList.forEach((timesheet) => {
+      if (!userMap.has(timesheet.userId)) {
+        userMap.set(timesheet.userId, {
+          userId: timesheet.userId,
+          userName: timesheet.userName,
+          userEmail: timesheet.userEmail,
+          totalWeeks: 0,
+          lastSubmissionDate: timesheet.submittedAt
+            ? new Date(timesheet.submittedAt).toISOString()
+            : timesheet.weekStart || "", // 🆕 Pode ser vazio se não tiver timesheets
+          pendingCount: 0,
+          approvedCount: 0,
+          returnedCount: 0,
+          rejectedCount: 0,
+        });
+      }
 
-  return Array.from(userMap.values());
-};
+      const userSummary = userMap.get(timesheet.userId)!;
+
+      // 🆕 Não conta se for status 'none' (usuário sem timesheets)
+      if (timesheet.status !== "none") {
+        userSummary.totalWeeks++;
+
+        const currentSubmittedAt = timesheet.submittedAt
+          ? new Date(timesheet.submittedAt).toISOString()
+          : timesheet.weekStart;
+
+        if (
+          currentSubmittedAt &&
+          currentSubmittedAt > userSummary.lastSubmissionDate
+        ) {
+          userSummary.lastSubmissionDate = currentSubmittedAt;
+        }
+
+        if (timesheet.status === "submitted") userSummary.pendingCount++;
+        if (timesheet.status === "approved") userSummary.approvedCount++;
+        if (timesheet.status === "returned") userSummary.returnedCount++;
+        if (timesheet.status === "rejected") userSummary.rejectedCount++;
+      }
+    });
+
+    return Array.from(userMap.values());
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);
-      const [statsData, timesheetsData] = await Promise.all([
+      const [statsData, timesheetsData, usersData] = await Promise.all([
         adminService.getTimesheetStatistics(),
-        adminService.getTimesheetList({ status: 'submitted' })
+        adminService.getTimesheetList(), // Todos os timesheets
+        adminService.getAllUsers(1, 9999), // 🆕 Todos os usuários
       ]);
-      console.log('📊 Dados recebidos:', timesheetsData);
+
       setStatistics(statsData);
-      setTimesheets(timesheetsData);
-      setUserSummaries(groupTimesheetsByUser(timesheetsData));
+      setAllTimesheets(timesheetsData);
+
+      // 🆕 Combinar timesheets com usuários que não têm timesheets
+      const timesheetUserIds = new Set(timesheetsData.map((ts) => ts.userId));
+
+      // Criar timesheets "vazios" para usuários sem registros
+      const emptyTimesheets: TimesheetListItem[] = usersData.users
+        .filter((user) => !timesheetUserIds.has(user.id))
+        .map((user) => ({
+          id: user.id,
+          userId: user.id,
+          userName: user.name,
+          userEmail: user.email,
+          weekStart: "",
+          weekEnd: "",
+          totalMinutes: 0,
+          status: "none", // 🆕 Status especial para usuários sem timesheets
+          submittedAt: undefined,
+          adminComment: undefined,
+        }));
+
+      // Combinar timesheets reais com vazios
+      const allData = [...timesheetsData, ...emptyTimesheets];
+      setAllTimesheets(allData);
+
+      // Por padrão mostra apenas submitted
+      const submittedOnly = timesheetsData.filter(
+        (ts) => ts.status === "submitted"
+      );
+      setDisplayedTimesheets(submittedOnly);
+      setUserSummaries(groupTimesheetsByUser(submittedOnly));
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao carregar dados');
-      console.error('Erro:', err);
+      setError(err.response?.data?.message || "Erro ao carregar dados");
+      console.error("Erro:", err);
     } finally {
       setLoading(false);
     }
   };
 
- const handleFilter = async () => {
-  try {
-    setLoading(true);
-    
-    // Buscar TODOS os timesheets sem filtro de status se houver filtro de período
-    const filters: any = {};
-    
-    // Se NÃO tiver filtro de período, mantém o filtro de submitted
-    if (!dateFromFilter && !dateToFilter) {
-      filters.status = 'submitted';
-    }
+  // 🆕 Filtro automático de nome/email
+  const applyFilters = () => {
+    let filtered = [...allTimesheets];
 
-    const data = await adminService.getTimesheetList(filters);
-    
-    // 🆕 Aplicar filtros no frontend
-    let filtered = data;
-    
-    // Filtro por nome (case-insensitive, busca parcial)
+    // Filtro por nome
     if (userNameFilter) {
-      filtered = filtered.filter(ts => 
+      filtered = filtered.filter((ts) =>
         ts.userName.toLowerCase().includes(userNameFilter.toLowerCase())
       );
     }
-    
-    // Filtro por email (case-insensitive, busca parcial)
+
+    // Filtro por email
     if (userEmailFilter) {
-      filtered = filtered.filter(ts => 
+      filtered = filtered.filter((ts) =>
         ts.userEmail.toLowerCase().includes(userEmailFilter.toLowerCase())
       );
     }
-    
-    // Filtro por período de datas
-    if (dateFromFilter) {
-      filtered = filtered.filter(ts => ts.weekStart >= dateFromFilter);
-    }
-    
-    if (dateToFilter) {
-      filtered = filtered.filter(ts => ts.weekStart <= dateToFilter);
-    }
-    
-    setTimesheets(filtered);
+
+    setDisplayedTimesheets(filtered);
     setUserSummaries(groupTimesheetsByUser(filtered));
-  } catch (err: any) {
-    setError(err.response?.data?.message || 'Erro ao filtrar');
-  } finally {
-    setLoading(false);
-  }
-};
+  };
+
+  // 🆕 Filtro de período (mantém botão)
+  const handlePeriodFilter = async () => {
+    try {
+      setLoading(true);
+
+      let filtered = [...allTimesheets];
+
+      if (dateFromFilter) {
+        filtered = filtered.filter((ts) => ts.weekStart >= dateFromFilter);
+      }
+
+      if (dateToFilter) {
+        filtered = filtered.filter((ts) => ts.weekStart <= dateToFilter);
+      }
+
+      setDisplayedTimesheets(filtered);
+      setUserSummaries(groupTimesheetsByUser(filtered));
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Erro ao filtrar");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const clearFilters = () => {
-  setStatusFilter('');
-  setUserNameFilter('');
-  setUserEmailFilter('');
-  setDateFromFilter('');
-  setDateToFilter('');
-  loadData(); // Volta a mostrar apenas submitted
-};
+    setUserNameFilter("");
+    setUserEmailFilter("");
+    setDateFromFilter("");
+    setDateToFilter("");
+    loadData();
+  };
 
- const formatDate = (dateStr: string): string => {
-  try {
-    const date = new Date(dateStr);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  } catch {
-    return dateStr;
-  }
-};
+  const formatDate = (dateStr: string): string => {
+    try {
+      const date = new Date(dateStr);
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    } catch {
+      return dateStr;
+    }
+  };
 
   const handleViewDetails = (userId: number) => {
     router.push(`/admin/timesheets/${userId}`);
@@ -202,7 +260,7 @@ const submittedTimesheets = timesheetsList.filter(ts => ts.status === 'submitted
         {error && (
           <div className={styles.error}>
             {error}
-            <button onClick={() => setError('')}>✕</button>
+            <button onClick={() => setError("")}>✕</button>
           </div>
         )}
 
@@ -242,65 +300,88 @@ const submittedTimesheets = timesheetsList.filter(ts => ts.status === 'submitted
         )}
 
         {/* Filtros */}
-<div className={styles.filtersCard}>
+        <div className={styles.filtersCard}>
   <h3>Filtros de Busca</h3>
   <div className={styles.filtersGrid}>
-    <div className={styles.filterGroup}>
-      <label>Nome do Usuário</label>
-      <input
-        type="text"
-        placeholder="Digite o nome"
-        value={userNameFilter}
-        onChange={(e) => setUserNameFilter(e.target.value)}
-      />
+    
+    {/* Segunda linha: Nome e Email */}
+    <div className={styles.fitersAutomatic}>
+      <div className={styles.filterGroup}>
+        <label>Nome do Usuário</label>
+        <input
+          type="text"
+          placeholder="Digite o nome (busca automática)"
+          value={userNameFilter}
+          onChange={(e) => setUserNameFilter(e.target.value)}
+        />
+      </div>
+
+      <div className={styles.filterGroup}>
+        <label>Email do Usuário</label>
+        <input
+          type="email"
+          placeholder="Digite o email (busca automática)"
+          value={userEmailFilter}
+          onChange={(e) => setUserEmailFilter(e.target.value)}
+        />
+      </div>
     </div>
 
-    <div className={styles.filterGroup}>
-      <label>Email do Usuário</label>
-      <input
-        type="email"
-        placeholder="Digite o email"
-        value={userEmailFilter}
-        onChange={(e) => setUserEmailFilter(e.target.value)}
-      />
+    {/* Terceira linha: Período + Botões */}
+    <div className={styles.filtersPeriodo}>
+      <div className={styles.filterGroup}>
+        <label>Período - De</label>
+        <input
+          type="date"
+          value={dateFromFilter}
+          onChange={(e) => setDateFromFilter(e.target.value)}
+        />
+      </div>
+      
+      <div className={styles.filterGroup}>
+        <label>Período - Até</label>
+        <input
+          type="date"
+          value={dateToFilter}
+          onChange={(e) => setDateToFilter(e.target.value)}
+        />
+      </div>
+
+      <div className={styles.filterActions}>
+        <button onClick={handlePeriodFilter} className={styles.btnFilter}>
+          Filtrar Período
+        </button>
+        <button onClick={clearFilters} className={styles.btnClear}>
+          Limpar Tudo
+        </button>
+      </div>
     </div>
 
-    <div className={styles.filterGroup}>
-      <label>Período - De</label>
-      <input
-        type="date"
-        value={dateFromFilter}
-        onChange={(e) => setDateFromFilter(e.target.value)}
-      />
-    </div>
-
-    <div className={styles.filterGroup}>
-      <label>Período - Até</label>
-      <input
-        type="date"
-        value={dateToFilter}
-        onChange={(e) => setDateToFilter(e.target.value)}
-      />
-    </div>
-
-    <div className={styles.filterActions}>
-      <button onClick={handleFilter} className={styles.btnFilter}>
-        Filtrar
-      </button>
-      <button onClick={clearFilters} className={styles.btnClear}>
-        Limpar
-      </button>
-    </div>
   </div>
 </div>
 
         {/* Tabela de Usuários */}
         <div className={styles.tableCard}>
-          <h3>Usuários ({userSummaries.length})</h3>
-          
+          <h3>
+            Usuários ({userSummaries.length})
+            {(userNameFilter || userEmailFilter) && (
+              <span
+                style={{
+                  fontSize: "0.9rem",
+                  fontWeight: "normal",
+                  marginLeft: "10px",
+                }}
+              >
+                - Mostrando todos os usuários que correspondem ao filtro
+              </span>
+            )}
+          </h3>
+
           {currentUsers.length === 0 ? (
             <div className={styles.emptyState}>
-              Nenhum usuário encontrado com os filtros aplicados.
+              {userNameFilter || userEmailFilter
+                ? "Nenhum usuário encontrado com este nome/email."
+                : "Nenhum usuário com pendências no momento."}
             </div>
           ) : (
             <>
@@ -321,14 +402,34 @@ const submittedTimesheets = timesheetsList.filter(ts => ts.status === 'submitted
                         <td>{user.userId}</td>
                         <td>
                           <div className={styles.userInfo}>
-                            <div className={styles.userName}>{user.userName}</div>
-                            <div className={styles.userEmail}>{user.userEmail}</div>
+                            <div className={styles.userName}>
+                              {user.userName}
+                            </div>
+                            <div className={styles.userEmail}>
+                              {user.userEmail}
+                            </div>
                           </div>
                         </td>
                         <td className={styles.weeksCount}>
-                          {user.totalWeeks} {user.totalWeeks === 1 ? 'semana' : 'semanas'}
+                          {user.totalWeeks === 0 ? (
+                            <span
+                              style={{ color: "#6b7280", fontStyle: "italic" }}
+                            >
+                              Sem pendências
+                            </span>
+                          ) : (
+                            `${user.totalWeeks} ${
+                              user.totalWeeks === 1 ? "semana" : "semanas"
+                            }`
+                          )}
                         </td>
-                        <td>{formatDate(user.lastSubmissionDate)}</td>
+                        <td>
+                          {user.lastSubmissionDate ? (
+                            formatDate(user.lastSubmissionDate)
+                          ) : (
+                            <span style={{ color: "#6b7280" }}>-</span>
+                          )}
+                        </td>
                         <td>
                           <button
                             onClick={() => handleViewDetails(user.userId)}
@@ -347,20 +448,22 @@ const submittedTimesheets = timesheetsList.filter(ts => ts.status === 'submitted
               {totalPages > 1 && (
                 <div className={styles.pagination}>
                   <button
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
                     className={styles.pageButton}
                   >
                     <ChevronLeft size={20} />
                     Anterior
                   </button>
-                  
+
                   <span className={styles.pageInfo}>
                     Página {currentPage} de {totalPages}
                   </span>
 
                   <button
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
                     disabled={currentPage === totalPages}
                     className={styles.pageButton}
                   >
